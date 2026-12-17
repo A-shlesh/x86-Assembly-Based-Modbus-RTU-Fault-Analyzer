@@ -5,48 +5,135 @@ ADLD & CO Lab, Experiential Learning project, RVCE.
 ## What it does
 
 This 8086 assembly program reads recorded Modbus RTU traffic and reports what
-went wrong. The traffic is stored as test traces in the data segment. Each
-record in a trace is a direction (master or slave), one data byte, and the gap
-before that byte in ticks (1 tick = half a character time, about 0.573 ms at
-9600 baud 8E1).
+went wrong. The traffic is stored as test traces (`T1`–`T8`) in the data
+segment. Each record in a trace contains:
+
+- **Direction** (`0` = master, `1` = slave, `0FFh` = end of trace),
+- **Data byte** (1 byte),
+- **Gap before the byte** in ticks (`1` tick = half a character time, ~0.573 ms
+  at 9600 baud 8E1).
 
 The program:
 
-1. splits the byte stream into frames using the gap before each byte
-   (0–3 ticks: same frame, 4–6 ticks: bad gap, 7+ ticks: new frame),
-2. checks each frame's length, timing, CRC-16 and function code (03, 06 and
-   exception replies),
-3. matches each reply to its request and detects missing replies (timeouts),
-4. prints one line per frame, e.g. `Frame 2 (S): CRC error`, and then the
-   totals for each fault type.
+1. **Splits the byte stream into frames** using the inter-byte gap:
+   - `0–3` ticks: same frame
+   - `4–6` ticks: bad gap (frame discarded as a timing error; bytes ignored until a `7+` tick gap)
+   - `7+` ticks: closes the previous frame and starts a new frame
+2. **Checks each frame** in order:
+   - Length (`4–256` bytes)
+   - Response timing on slave frames (`> 175` ticks = late reply, `> 1745` ticks = timeout)
+   - Modbus CRC-16 (`FFFFh` initial value, polynomial `0A001h`)
+   - Function code (`03` Read Holding Registers, `06` Write Single Register, and `83h`/`86h` exception replies)
+3. **Matches replies to requests** and detects missing replies (`timeout`) or mismatched slave/function replies (`unmatched reply`).
+4. **Prints a fault report**: one line per frame (e.g. `Frame 2 (S): CRC error`), followed by the totals for each fault category.
 
-All of the code is in one file, [src/modbus.asm](src/modbus.asm). It uses
-11 procedures: INIT, READ_EVENT, FRAME_PARSER, CHECK_LENGTH, CHECK_TIMING,
-CRC16, DECODE_FUNC, MATCH_REPLY, CLASSIFY_ERROR, UPDATE_COUNT and
-PRINT_REPORT. Three small helpers (PRINT_STR, PRINT_NUM and PRINT_NTH) handle
-the printing.
+### Program structure
 
-## How to run in EMU8086
+All assembly code is in [src/modbus.asm](src/modbus.asm). It uses **11 procedures**
+(`INIT`, `READ_EVENT`, `FRAME_PARSER`, `CHECK_LENGTH`, `CHECK_TIMING`, `CRC16`,
+`DECODE_FUNC`, `MATCH_REPLY`, `CLASSIFY_ERROR`, `UPDATE_COUNT`, `PRINT_REPORT`)
+and **3 small print helpers** (`PRINT_STR`, `PRINT_NUM`, `PRINT_NTH`).
 
-**Not yet run in EMU8086.** It has only been assembled with JWasm and run in
-the emu2 DOS emulator; see STATUS.md. These are the expected steps:
+## Project layout
 
-1. Open `src/modbus.asm` in EMU8086.
-2. Click **Emulate**, then **Run**. Because of `.MODEL SMALL`, EMU8086 builds
-   it as an .EXE.
-3. The screen shows the CRC self-test result and a menu:
-   - `1`–`8` runs one test,
-   - `A` runs all eight in a row,
-   - `Q` quits.
+```text
+├── docs/
+│   └── Modbus RTU Fault Analyzer Synopsis.pdf   # Project synopsis & block diagram
+├── src/
+│   └── modbus.asm                               # Complete 8086 assembly program + T1–T8 traces
+├── tests/
+│   └── expected.md                              # Byte-by-byte traces & expected outputs
+├── tools/
+│   ├── reference.py                             # Python reference model & trace generator
+│   ├── run_tests.ps1                            # Windows assemble + DOSBox test runner
+│   ├── run_tests.sh                             # Linux assemble + emu2 test runner
+│   └── fuzz_compare.py                          # Random differential fuzzer (Linux)
+├── README.md
+└── STATUS.md                                    # Build/test status & implementation notes
+```
 
-For a demo, run one test at a time. "Run all" prints about 120 lines, which
-scrolls off the emulator screen. To show the CRC working, single-step the
-`CRC16` procedure and watch AX, BL and CF change.
+## How to run
 
-With MASM or TASM under DOSBox (not tried; see STATUS.md):
-`masm modbus.asm;` then `link modbus;`, or `tasm modbus.asm` then `tlink modbus`.
+### 1. Menu controls (once running)
 
-## Test cases
+At startup, the program runs a built-in CRC-16 self-test on `01 03 00 00 00 0A`
+(expects `C5 CD`, prints `PASS` or `FAIL`) and shows the menu:
+
+- `1`–`8`: run a single test (`T1`–`T8`)
+- `A`: run all 8 tests in sequence (~126 lines total)
+- `Q`: quit to DOS
+
+> **Demo tip:** Run one test at a time (`1`–`8`) so the output fits on a 25-line
+> emulator screen. To demonstrate the CRC calculation, single-step `CRC16` and
+> watch `AX`, `BL`, and `CF` change.
+
+---
+
+### 2. Option A — Windows with JWasm + DOSBox (tested & automated)
+
+**Prerequisites:**
+- `jwasm` on `PATH`
+- [DOSBox 0.74-3](https://www.dosbox.com/) installed at `C:\Program Files (x86)\DOSBox-0.74-3\DOSBox.exe` (via `winget install --id DOSBox.DOSBox -e`)
+- Python 3 (for automated output checking)
+
+**Automated test run (assembles, runs `AQ` in DOSBox, checks `T1`–`T8`):**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\run_tests.ps1
+```
+
+**Interactive run in DOSBox (to use the menu yourself):**
+
+```powershell
+mkdir tests\out -Force
+jwasm -W3 -mz -Fo="tests\out\modbus.exe" src\modbus.asm
+& "C:\Program Files (x86)\DOSBox-0.74-3\DOSBox.exe" -c "mount c tests\out" -c "c:" -c "modbus.exe"
+```
+
+*(Note: WinLibs JWasm v2.12pre outputs a valid `modbus.exe` with `0 warnings, 0 errors`, even if it prints `Error A2168: General Failure` on exit.)*
+
+---
+
+### 3. Option B — EMU8086 (Windows GUI)
+
+**Not yet run in EMU8086** (see [STATUS.md](STATUS.md)). Expected steps:
+
+1. Open [src/modbus.asm](src/modbus.asm) in EMU8086.
+2. Click **Emulate**, then **Run** (`.MODEL SMALL` builds it as an `.EXE`).
+3. If EMU8086 reports an error on line 16 (`.8086`), delete or comment out that
+   line—nothing else depends on it.
+
+---
+
+### 4. Option C — MASM / TASM under DOSBox
+
+Not yet tested with real MASM/TASM, expected steps inside DOSBox:
+
+```bat
+masm modbus.asm;
+link modbus;
+modbus.exe
+```
+
+Or with TASM:
+
+```bat
+tasm modbus.asm
+tlink modbus
+modbus.exe
+```
+
+---
+
+### 5. Option D — Linux with JWasm + `emu2`
+
+Expects `jwasm` and `emu2` built in `~/tools` (or override `JWASM=` / `EMU2=`):
+
+```sh
+./tools/run_tests.sh
+```
+
+## Test cases (`T1`–`T8`)
 
 | Test | Fault put in | Expected result |
 |------|--------------|-----------------|
@@ -59,21 +146,39 @@ With MASM or TASM under DOSBox (not tried; see STATUS.md):
 | T7 | 03 reply whose byte count says 4 but carries 2 data bytes | Reply: malformed |
 | T8 | Valid reply that starts 300 ticks after the request | Reply: late reply |
 
-[tests/expected.md](tests/expected.md) has the full trace bytes, the expected
-lines and the totals for each test.
+See [tests/expected.md](tests/expected.md) for the full byte traces, expected
+frame lines, and totals for every test.
 
-## Automated checking (Linux, optional)
+## Using the helper tools (`tools/`)
 
-`tools/` holds checking aids only. None of it is part of the program.
+Everything in `tools/` is for testing and generating traces—none of it is part
+of the 8086 executable.
 
-- `tools/reference.py` is a Python model of the same rules. It generates the
-  T1–T8 trace data (with correct CRCs) in `src/modbus.asm` between the
-  "generated" marker comments, and it prints the expected screen output.
-- `tools/run_tests.sh` assembles the program with JWasm, runs it in the emu2
-  DOS emulator with keys `A` then `Q`, and compares the whole screen output
-  with the model.
-- `tools/fuzz_compare.py` runs thousands of random traces through both the asm
-  and the model and compares the results.
+### `tools/reference.py`
 
-Both scripts expect JWasm and emu2 built in `~/tools` (or set `JWASM=` and
-`EMU2=`).
+Python reference implementation of the exact analyzer rules:
+
+```sh
+# Print expected screen output for keys "AQ" (or e.g. "1Q", "34Q")
+python tools/reference.py expected AQ
+
+# Print the DB/DW assembly block for T1–T8
+python tools/reference.py asm
+
+# Regenerate tests/expected.md content
+python tools/reference.py markdown
+
+# Update the generated trace block inside src/modbus.asm in place
+python tools/reference.py splice src/modbus.asm
+```
+
+### `tools/fuzz_compare.py` (Linux / `emu2`)
+
+Runs thousands of random Modbus traces through both the assembled 8086 binary
+(in `emu2`) and `tools/reference.py`, checking that outputs match:
+
+```sh
+python3 tools/fuzz_compare.py [rounds] [seed]
+# Example:
+python3 tools/fuzz_compare.py 2000 21
+```
