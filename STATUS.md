@@ -5,10 +5,13 @@ pushed to GitHub; the remote `origin` is set up but not used.
 
 ## Summary
 
-- **All 8 tests (T1–T8) pass in emu2.** `tools/run_tests.sh` assembles
-  `src/modbus.asm` with JWasm (`.8086`, warning level 3, 0 warnings), runs it
-  in emu2 with keys `A` then `Q`, and compares the whole screen output, byte
-  for byte, with `tools/reference.py`. They are identical.
+- **All 8 tests (T1–T8) pass in DOSBox 0.74-3 (Windows) and emu2 (Linux).**
+  On Windows, `tools/run_tests.ps1` assembles `src/modbus.asm` with JWasm
+  v2.12pre (`-W3 -mz`, 0 warnings, 0 errors), runs `modbus.exe` in DOSBox
+  0.74-3 with `< keys.txt` (`AQ`), and matches `tools/reference.py` across all
+  8 tests and totals (only differing on `Choice: ` because DOS `<` redirection
+  does not echo input keys). On Linux, `tools/run_tests.sh` passes byte for
+  byte in `emu2`.
 - **The CRC16 self-test passes.** `01 03 00 00 00 0A` gives CRC bytes C5 CD.
   INIT runs this check every time the program starts and prints PASS or FAIL.
 - **Random differential test: 0 mismatches.** On the final committed code,
@@ -32,8 +35,8 @@ pushed to GitHub; the remote `origin` is set up but not used.
   now. run_tests.sh also failed, as it should, on a broken CRC polynomial.
 - **Menu checked in emu2:** single tests (`3`, `4`, `7`), an invalid key
   (`x` just shows the menu again), and `Q`.
-- **Not tested at all:** EMU8086 itself (I have no Windows GUI here), real
-  MASM, real TASM. See "Things that may differ in EMU8086" below.
+- **Not tested:** EMU8086 GUI itself, real MASM, real TASM. See "Things that
+  may differ in EMU8086" below.
 
 ## Toolchain (built outside the repo, in ~/tools)
 
@@ -146,12 +149,14 @@ pushed to GitHub; the remote `origin` is set up but not used.
 
 ## Open issues / ideas
 
-- Run it once in EMU8086 and with MASM/TASM in the lab, and record the
-  result here.
-- The synopsis lists "based indexed (MOV AL, [BX+SI])" among its addressing
-  modes; the program does not use that mode. It does use immediate, register,
-  direct, register indirect (`[SI]`, `[DI]`), register relative
-  (`[SI+1]`, `[DI-2]`), indexed (`frame_buf[DI]`) and stack (PUSH/POP).
+- Run it once in EMU8086 (or with MASM/TASM in DOSBox in the lab), and record
+  the result here. (JWasm + DOSBox 0.74-3 on Windows has been verified via
+  `tools/run_tests.ps1`.)
+- The synopsis lists "based indexed (`MOV AL, [BX+SI]`)" among its addressing
+  modes; `DECODE_FUNC` now uses `MOV AL, [BX+SI]` (and `MOV BL, [BX+SI]`),
+  alongside immediate, register, direct, register indirect (`[SI]`, `[DI]`),
+  register relative (`[SI+1]`, `[DI-2]`), indexed (`frame_buf[DI]`) and stack
+  (`PUSH`/`POP`).
 - The synopsis lists 9 procedures and 7 tests; the prompt's 11 procedures
   and 8 tests were followed (CHECK_TIMING, CLASSIFY_ERROR and T8 are
   additions).

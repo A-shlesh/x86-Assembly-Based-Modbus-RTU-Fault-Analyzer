@@ -869,12 +869,15 @@ CRC16 ENDP
 DECODE_FUNC PROC
         PUSH AX
         PUSH BX
+        PUSH SI
         ; expected length: 03 request 8, 03 reply 5 + byte count,
         ; 06 request and reply 8, exception reply 5. Others: malformed.
         MOV f_exception, 0
         CMP f_malformed, 0              ; too short: nothing to decode
         JNE DF_RET
-        MOV AL, frame_buf+1             ; function code
+        MOV BX, OFFSET frame_buf
+        MOV SI, 1
+        MOV AL, [BX+SI]                 ; function code (based-indexed)
         TEST AL, 80h                    ; bit 7 set = exception reply
         JZ DF_NORMAL
         CMP frame_dir, 1                ; only a slave may send an exception
@@ -889,22 +892,26 @@ DF_EXC:
         MOV BX, 5
         JMP DF_CMP
 DF_NORMAL:
-        MOV BX, 8                       ; 03 request, 06 request/reply
         CMP AL, 06h
-        JE DF_CMP
+        JE DF_LEN8
         CMP AL, 03h
         JNE DF_BAD
         CMP frame_dir, 0
-        JE DF_CMP
-        MOV BL, frame_buf+2             ; 03 reply: 5 + byte count
+        JE DF_LEN8
+        MOV SI, 2
+        MOV BL, [BX+SI]                 ; 03 reply: 5 + byte count
         MOV BH, 0
         ADD BX, 5
+        JMP DF_CMP
+DF_LEN8:
+        MOV BX, 8                       ; 03 request, 06 request/reply
 DF_CMP:
         CMP BX, frame_len
         JE DF_RET
 DF_BAD:
         MOV f_malformed, 1
 DF_RET:
+        POP SI
         POP BX
         POP AX
         RET
