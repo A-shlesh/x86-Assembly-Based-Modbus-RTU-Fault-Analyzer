@@ -624,10 +624,14 @@ function parseCsvText(txt) {
   const iDir = headers.indexOf("dir");
   const iHex = headers.indexOf("hex_bytes");
   if (iGap < 0 || iDir < 0 || iHex < 0) throw new Error("CSV must have header: gap_ms,dir,hex_bytes");
+  // optional comment line "# baud: 19200"; without it 9600 is assumed
+  const m = /^#\s*baud:\s*(\d+)/m.exec(txt);
+  const baud = m ? Number(m[1]) : 9600;
   const recs = [];
+  recs.tickMs = baud === 9600 ? TICK_MS : 11 / baud * 1000 / 2;
   for (let i = 1; i < lines.length; i++) {
     const cols = lines[i].split(",");
-    const gapTicks = Math.max(0, Math.min(65535, Math.round(parseFloat(cols[iGap]) / TICK_MS)));
+    const gapTicks = Math.max(0, Math.min(65535, Math.round(parseFloat(cols[iGap]) / recs.tickMs)));
     const dStr = cols[iDir].trim().toUpperCase();
     const dir = (dStr === "0" || dStr === "M" || dStr === "MASTER") ? MASTER : SLAVE;
     const hexTokens = cols[iHex].trim().split(/\s+/).filter(Boolean);
@@ -689,7 +693,7 @@ function renderResult(consoleEl, pillsEl, listEl, heading, trace) {
         <span class="pill ${pillCls}">${CLASS_TEXT[d.cls]}</span>
       </div>
       <div class="hex">${hex}</div>
-      <div class="meta">Gap before byte 0: ${d.firstGap} ticks (${(d.firstGap * TICK_MS).toFixed(1)} ms) &bull; ${d.note}</div>
+      <div class="meta">Gap before byte 0: ${d.firstGap} ticks (${(d.firstGap * (trace.tickMs || TICK_MS)).toFixed(1)} ms) &bull; ${d.note}</div>
     `;
     listEl.appendChild(div);
   }

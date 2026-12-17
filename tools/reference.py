@@ -190,7 +190,7 @@ def analyze(trace):
 # ---- output ----------------------------------------------------------------
 BANNER = ("Modbus RTU Fault Analyzer (8086)\r\n"
           "CRC16 self-test (01 03 00 00 00 0A -> C5 CD): PASS\r\n")
-MENU = ("\r\nMenu: 1-8 = T1-T8, A = all, F = load TRACE.BIN, Q = quit\r\n"
+MENU = ("\r\nMenu: 1-8 = T1-T8, A = all, F = load TRACE.BIN, C = colour, Q = quit\r\n"
         "Choice: ")
 
 
@@ -210,6 +210,7 @@ def test_output(idx):
 
 def screen_for_keys(keys):
     out = BANNER
+    colour = False
     for k in keys:
         out += MENU + k + "\r\n"
         if k in "12345678":
@@ -217,6 +218,9 @@ def screen_for_keys(keys):
         elif k in "aA":
             for i in range(8):
                 out += test_output(i)
+        elif k in "cC":            # colours are not visible in redirected text
+            colour = not colour
+            out += "Colour on\r\n" if colour else "Colour off\r\n"
         elif k in "qQ":
             out += "Bye.\r\n"
             break

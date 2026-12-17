@@ -32,7 +32,8 @@ The program:
 All assembly code is in [src/modbus.asm](src/modbus.asm). It uses **11 procedures**
 (`INIT`, `READ_EVENT`, `FRAME_PARSER`, `CHECK_LENGTH`, `CHECK_TIMING`, `CRC16`,
 `DECODE_FUNC`, `MATCH_REPLY`, `CLASSIFY_ERROR`, `UPDATE_COUNT`, `PRINT_REPORT`)
-and **3 small print helpers** (`PRINT_STR`, `PRINT_NUM`, `PRINT_NTH`).
+and **4 small print helpers** (`PRINT_STR`, `PRINT_NUM`, `PRINT_NTH`,
+`PRINT_COLOR`).
 
 ## Project layout
 
@@ -40,12 +41,16 @@ and **3 small print helpers** (`PRINT_STR`, `PRINT_NUM`, `PRINT_NTH`).
 ├── demo/
 │   └── index.html                               # Zero-setup interactive browser demo (for teachers)
 ├── docs/
-│   └── Modbus RTU Fault Analyzer Synopsis.pdf   # Project synopsis & block diagram
+│   ├── Modbus RTU Fault Analyzer Synopsis.pdf   # Project synopsis & block diagram
+│   └── Simple Project and Demo Guide.pdf        # Plain-language guide, demo script & likely questions
 ├── src/
 │   └── modbus.asm                               # Complete 8086 assembly program + T1–T8 traces
 ├── tests/
 │   ├── expected.md                              # Byte-by-byte traces & expected outputs
-│   └── real_industrial_capture.csv              # Real-world PLC/Meter/VFD RS-485 capture
+│   ├── real_industrial_capture.csv              # Real-world PLC/Meter/VFD RS-485 capture
+│   ├── brainchild-io-16do.sr                    # Logic-analyzer capture of a real Modbus module (sigrok)
+│   ├── sigrok_io16do_03_06.csv                  # Its 03 and 06 frames (8 frames, all OK)
+│   └── sigrok_io16do_all.csv                    # All 30 frames, including unsupported functions
 ├── tools/
 │   ├── import_trace.py                          # Convert CSV or live COM-port traffic -> TRACE.BIN
 │   ├── reference.py                             # Python reference model & trace generator
@@ -83,6 +88,7 @@ At startup, the program runs a built-in CRC-16 self-test on `01 03 00 00 00 0A`
 - `1`–`8`: run a single test (`T1`–`T8`)
 - `A`: run all 8 tests in sequence (~126 lines total)
 - `F`: load and analyze an external `TRACE.BIN` file from the same folder (DOS `INT 21h` file I/O)
+- `C`: turn colours on or off (off at startup): OK in green, exception and late reply in yellow, all other faults in red
 - `Q`: quit to DOS
 
 > **Demo tip:** Run one test at a time (`1`–`8`) so the output fits on a 25-line
@@ -208,6 +214,26 @@ python tools\import_trace.py csv tests\real_industrial_capture.csv -o tests\out\
 # Or capture live traffic from a USB-to-RS-485 adapter (requires: pip install pyserial)
 python tools\import_trace.py capture --port COM3 --baud 9600 --seconds 5 -o tests\out\TRACE.BIN
 ```
+
+#### Real device capture (Brainchild IO-16DO)
+
+`tests/brainchild-io-16do.sr` is a logic-analyzer recording of a real Modbus RTU
+module at 19200 baud, 8E1. It comes from the public-domain
+[sigrok-dumps](https://github.com/sigrokproject/sigrok-dumps/tree/master/uart/modbus_rtu/brainchild_io_16do)
+collection; the traffic was produced by a test script, not by a running plant.
+
+```powershell
+# Load the 03/06 frames with menu option F (expected: 8 frames, all OK)
+python tools\import_trace.py csv tests\sigrok_io16do_03_06.csv -o tests\out\TRACE.BIN
+
+# Recreate the CSV files from the recording
+python tools\import_trace.py sigrok tests\brainchild-io-16do.sr --functions 3,6 -o tests\sigrok_io16do_03_06.csv
+python tools\import_trace.py sigrok tests\brainchild-io-16do.sr -o tests\sigrok_io16do_all.csv
+```
+
+The full file also holds functions 01, 02, 04, 05, 0Fh and 10h. The analyzer
+does not support them and reports those valid frames as `malformed`. The
+`# baud: 19200` line in the CSV sets the tick length (default: 9600 baud).
 
 ### `tools/fuzz_compare.py` (Linux / `emu2`)
 

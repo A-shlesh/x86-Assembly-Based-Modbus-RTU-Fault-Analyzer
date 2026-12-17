@@ -1,7 +1,6 @@
 # STATUS
 
-Last updated 2026-12-09, at the end of an unattended session. Nothing has been
-pushed to GitHub; the remote `origin` is set up but not used.
+Last updated 2026-12-17.
 
 ## Summary
 
@@ -18,6 +17,12 @@ pushed to GitHub; the remote `origin` is set up but not used.
   converted by `tools/import_trace.py` (11 real-world PLC/Meter/VFD frames:
   7 OK, 1 CRC error, 1 exception, 1 late reply, 1 timeout) and tested missing
   `TRACE.BIN` handling (`Could not open/read TRACE.BIN`).
+- **Real device capture passes in DOSBox.** `tests/sigrok_io16do_03_06.csv`
+  (8 frames decoded from a public sigrok recording of a Brainchild IO-16DO
+  module) gives 8 OK. All 30 frames in the recording have valid CRCs.
+- **Known problem: live COM-port capture** (`import_trace.py capture`) is not
+  reliable. In a simulation with healthy traffic it merged or mislabelled
+  most frames.
 - **The CRC16 self-test passes.** `01 03 00 00 00 0A` gives CRC bytes C5 CD.
   INIT runs this check every time the program starts and prints PASS or FAIL.
 - **Random differential test: 0 mismatches.** On the final committed code,
@@ -126,8 +131,8 @@ pushed to GitHub; the remote `origin` is set up but not used.
     total labels, test titles) are `$`-terminated strings back to back,
     picked by PRINT_NTH. This avoids tables of `DW OFFSET label`, which some
     assemblers handle differently.
-17. **Three small helpers** besides the 11 procedures: PRINT_STR, PRINT_NUM
-    and PRINT_NTH. They have short comments, not the full header. Each of
+17. **Four small helpers** besides the 11 procedures: PRINT_STR, PRINT_NUM,
+    PRINT_NTH and PRINT_COLOR. They have short comments, not the full header. Each of
     the 11 procedures has a 3–5 line header. The detailed rules (the gap
     table, the length table, the priority order) are in comments next to
     the code that implements them.
@@ -146,6 +151,9 @@ pushed to GitHub; the remote `origin` is set up but not used.
 - **Memory operand syntax.** `MOV AL, frame_buf+1`, `MOV frame_buf[DI], AL`
   and `CMP AX, [DI-2]` are standard MASM syntax and I believe EMU8086 accepts
   them, but this has not been run in EMU8086.
+- **Colours (menu key `C`)** use INT 10h AH=09h. They are off at startup, so
+  the plain output does not depend on them. Checked in DOSBox only, not in
+  EMU8086 or emu2.
 - **Key echo.** INT 21h AH=01h echoes the key. EMU8086 should behave the
   same way.
 - **Timing ticks** are only numbers in the trace. Nothing depends on real
