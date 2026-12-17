@@ -1,0 +1,36 @@
+# Decoded by tools/import_trace.py from brainchild-io-16do.sr
+# Real device: Brainchild IO-16DO module, public-domain capture from sigrok-dumps
+# https://github.com/sigrokproject/sigrok-dumps/tree/master/uart/modbus_rtu/brainchild_io_16do
+# Kept 30 of 30 frames
+# baud: 19200
+gap_ms,dir,hex_bytes,note
+0.000,M,01 01 00 03 00 01 0D CA,function 01h request
+2.108,S,01 01 01 01 90 48,function 01h reply
+3.142,M,01 02 00 00 00 01 B9 CA,function 02h request
+2.102,S,01 02 01 00 A1 88,function 02h reply
+3.842,M,01 03 00 63 00 01 74 14,function 03h request
+2.081,S,01 03 02 02 01 78 E4,function 03h reply
+3.290,M,01 04 00 78 00 01 B1 D3,function 04h request
+2.058,S,01 04 02 4B 00 8F C0,function 04h reply
+3.319,M,01 05 00 03 FF 00 7C 3A,function 05h request
+2.081,S,01 05 00 03 FF 00 7C 3A,function 05h reply
+3.706,M,01 06 00 01 00 55 18 35,function 06h request
+2.059,S,01 06 00 01 00 55 18 35,function 06h reply
+3.747,M,01 0F 00 02 00 01 01 01 96 97,function 0Fh request
+2.116,S,01 0F 00 02 00 01 35 CB,function 0Fh reply
+3.520,M,01 10 00 01 00 01 02 00 AA 27 FE,function 10h request
+2.079,S,01 10 00 01 00 01 50 09,function 10h reply
+54.058,M,01 01 00 03 00 01 0D CA,function 01h request
+2.093,S,01 01 01 01 90 48,function 01h reply
+3.786,M,01 02 00 00 00 01 B9 CA,function 02h request
+2.085,S,01 02 01 00 A1 88,function 02h reply
+3.859,M,01 03 00 63 00 01 74 14,function 03h request
+2.063,S,01 03 02 02 01 78 E4,function 03h reply
+3.301,M,01 04 00 78 00 01 B1 D3,function 04h request
+2.100,S,01 04 02 4B 00 8F C0,function 04h reply
+3.278,M,01 05 00 03 FF 00 7C 3A,function 05h request
+2.071,S,01 05 00 03 FF 00 7C 3A,function 05h reply
+3.725,M,01 06 00 01 00 55 18 35,function 06h request
+2.093,S,01 06 00 01 00 55 18 35,function 06h reply
+3.657,M,01 0F 00 02 00 01 01 01 96 97,function 0Fh request
+2.101,S,01 0F 00 02 00 01 35 CB,function 0Fh reply

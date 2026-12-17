@@ -1,0 +1,14 @@
+# Decoded by tools/import_trace.py from brainchild-io-16do.sr
+# Real device: Brainchild IO-16DO module, public-domain capture from sigrok-dumps
+# https://github.com/sigrokproject/sigrok-dumps/tree/master/uart/modbus_rtu/brainchild_io_16do
+# Kept 8 of 30 frames (functions 03h, 06h only)
+# baud: 19200
+gap_ms,dir,hex_bytes,note
+3.842,M,01 03 00 63 00 01 74 14,function 03h request
+2.081,S,01 03 02 02 01 78 E4,function 03h reply
+3.706,M,01 06 00 01 00 55 18 35,function 06h request
+2.059,S,01 06 00 01 00 55 18 35,function 06h reply
+3.859,M,01 03 00 63 00 01 74 14,function 03h request
+2.063,S,01 03 02 02 01 78 E4,function 03h reply
+3.725,M,01 06 00 01 00 55 18 35,function 06h request
+2.093,S,01 06 00 01 00 55 18 35,function 06h reply
