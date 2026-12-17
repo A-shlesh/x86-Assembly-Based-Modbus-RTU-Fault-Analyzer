@@ -37,13 +37,17 @@ and **3 small print helpers** (`PRINT_STR`, `PRINT_NUM`, `PRINT_NTH`).
 ## Project layout
 
 ```text
+├── demo/
+│   └── index.html                               # Zero-setup interactive browser demo (for teachers)
 ├── docs/
 │   └── Modbus RTU Fault Analyzer Synopsis.pdf   # Project synopsis & block diagram
 ├── src/
 │   └── modbus.asm                               # Complete 8086 assembly program + T1–T8 traces
 ├── tests/
-│   └── expected.md                              # Byte-by-byte traces & expected outputs
+│   ├── expected.md                              # Byte-by-byte traces & expected outputs
+│   └── real_industrial_capture.csv              # Real-world PLC/Meter/VFD RS-485 capture
 ├── tools/
+│   ├── import_trace.py                          # Convert CSV or live COM-port traffic -> TRACE.BIN
 │   ├── reference.py                             # Python reference model & trace generator
 │   ├── run_tests.ps1                            # Windows assemble + DOSBox test runner
 │   ├── run_tests.sh                             # Linux assemble + emu2 test runner
@@ -52,7 +56,24 @@ and **3 small print helpers** (`PRINT_STR`, `PRINT_NUM`, `PRINT_NTH`).
 └── STATUS.md                                    # Build/test status & implementation notes
 ```
 
-## How to run
+## Live Interactive Demo (For Teachers — Zero Setup)
+
+Teachers and evaluators can try everything directly in any web browser without
+installing DOSBox, JWasm, or EMU8086:
+
+1. Open [demo/index.html](demo/index.html) directly in Chrome/Edge/Firefox (works
+   offline via `file://`, or host the repo with **GitHub Pages** for a live URL).
+2. Inside the demo:
+   - **Tab 1 — Fault Analyzer & Live Fault Injector:** Click `T1`–`T8`, `A`, or
+     `F` (Real Industrial Trace), or flip bits, adjust response timing sliders
+     (`0–2000` ticks), and inject exceptions/bad gaps live.
+   - **Tab 2 — 8086 `CRC16` Single-Stepper:** Step bit-by-bit (`SHR AX, 1`,
+     `XOR AX, A001h`) and watch `AX`, `BL`, `CX`, `SI`, and Carry Flag `CF` change
+     live.
+   - **Tab 3 — Upload / Paste Real Capture:** Drop a `TRACE.BIN` or `.csv`
+     capture (or download a `TRACE.BIN` to feed into `modbus.exe`).
+
+## How to run (8086 Executable)
 
 ### 1. Menu controls (once running)
 
@@ -61,6 +82,7 @@ At startup, the program runs a built-in CRC-16 self-test on `01 03 00 00 00 0A`
 
 - `1`–`8`: run a single test (`T1`–`T8`)
 - `A`: run all 8 tests in sequence (~126 lines total)
+- `F`: load and analyze an external `TRACE.BIN` file from the same folder (DOS `INT 21h` file I/O)
 - `Q`: quit to DOS
 
 > **Demo tip:** Run one test at a time (`1`–`8`) so the output fits on a 25-line
@@ -82,13 +104,16 @@ At startup, the program runs a built-in CRC-16 self-test on `01 03 00 00 00 0A`
 powershell -ExecutionPolicy Bypass -File tools\run_tests.ps1
 ```
 
-**Interactive run in DOSBox (to use the menu yourself):**
+**Interactive run in DOSBox (to use the menu + real-world `TRACE.BIN` yourself):**
 
 ```powershell
 mkdir tests\out -Force
 jwasm -W3 -mz -Fo="tests\out\modbus.exe" src\modbus.asm
+python tools\import_trace.py csv tests\real_industrial_capture.csv -o tests\out\TRACE.BIN
 & "C:\Program Files (x86)\DOSBox-0.74-3\DOSBox.exe" -c "mount c tests\out" -c "c:" -c "modbus.exe"
 ```
+
+Inside DOSBox, press `F` to analyze the real-world PLC/Meter/VFD capture in `TRACE.BIN`.
 
 *(Note: WinLibs JWasm v2.12pre outputs a valid `modbus.exe` with `0 warnings, 0 errors`, even if it prints `Error A2168: General Failure` on exit.)*
 
@@ -170,6 +195,18 @@ python tools/reference.py markdown
 
 # Update the generated trace block inside src/modbus.asm in place
 python tools/reference.py splice src/modbus.asm
+```
+
+### `tools/import_trace.py` (Real-world CSV or live RS-485 COM port -> `TRACE.BIN`)
+
+Converts real Modbus RTU captures into the 4-byte binary format (`TRACE.BIN`, up to 1023 records) read by menu option `F`:
+
+```powershell
+# Convert the included real-world industrial capture (PLC + Energy Meter + VFD + Temp Sensor)
+python tools\import_trace.py csv tests\real_industrial_capture.csv -o tests\out\TRACE.BIN
+
+# Or capture live traffic from a USB-to-RS-485 adapter (requires: pip install pyserial)
+python tools\import_trace.py capture --port COM3 --baud 9600 --seconds 5 -o tests\out\TRACE.BIN
 ```
 
 ### `tools/fuzz_compare.py` (Linux / `emu2`)

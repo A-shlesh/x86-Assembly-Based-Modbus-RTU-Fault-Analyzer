@@ -1,0 +1,17 @@
+# Real-world RS-485 industrial Modbus RTU capture (9600 baud 8E1, 1 tick = 0.573 ms)
+# Columns: gap_ms,dir,hex_bytes,note
+#   gap_ms   : silence in milliseconds before the FIRST byte of this frame
+#   dir      : M (master) or S (slave)
+#   hex_bytes: space-separated Modbus RTU frame bytes (with CRC-16)
+gap_ms,dir,hex_bytes,note
+15.0,M,01 03 00 00 00 02 C4 0B,PLC polls Energy Meter (Slave 1) for Voltage (2 regs)
+18.0,S,01 03 04 43 66 00 00 0F A8,Energy Meter replies 230.0 V (IEEE-754 43660000h) -> OK
+30.0,M,02 06 20 01 13 88 DE AF,PLC commands VFD Drive (Slave 2) to 50.00 Hz (1388h)
+16.0,S,02 06 20 01 13 88 DE AF,VFD Drive echoes write command -> OK
+30.0,M,01 03 00 06 00 02 24 0A,PLC polls Energy Meter (Slave 1) for Current (2 regs)
+18.0,S,01 03 04 41 88 00 00 6F D9,EMI noise flips 40h->41h in payload (CRC left 6F D9) -> CRC error
+30.0,M,02 03 27 0F 00 01 BE 8E,PLC reads invalid register 270Fh from VFD Drive (Slave 2)
+17.0,S,02 83 02 30 F1,VFD Drive returns Exception 83h (Illegal Data Address 02) -> exception
+30.0,M,03 03 00 00 00 01 85 E8,PLC polls Temp Sensor (Slave 3) for temperature
+220.0,S,03 03 02 00 FE 40 04,Temp Sensor replies 25.4 C (00FEh) after 220 ms (>100 ms) -> late reply
+30.0,M,04 03 00 00 00 02 C4 5E,PLC polls Offline Meter (Slave 4) with no reply -> timeout
