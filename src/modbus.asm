@@ -77,6 +77,7 @@ total_frames    DW 0
 ; menu state
 test_no         DB 1            ; test being run (1..8)
 run_count       DB 1            ; how many tests are still to run
+color_on        DB 0            ; 1 = print the class names in colour (key C)
 
 frame_buf       DB 256 DUP(0)   ; the frame being built
 file_buf        DB 4096 DUP(0)  ; external TRACE.BIN buffer (max 1023 records)
@@ -88,10 +89,12 @@ file_buf        DB 4096 DUP(0)  ; external TRACE.BIN buffer (max 1023 records)
 msg_title       DB 'Modbus RTU Fault Analyzer (8086)', 13, 10, '$'
 msg_crc_ok      DB 'CRC16 self-test (01 03 00 00 00 0A -> C5 CD): PASS', 13, 10, '$'
 msg_crc_bad     DB 'CRC16 self-test (01 03 00 00 00 0A -> C5 CD): FAIL', 13, 10, '$'
-msg_menu        DB 13, 10, 'Menu: 1-8 = T1-T8, A = all, F = load TRACE.BIN, Q = quit'
+msg_menu        DB 13, 10, 'Menu: 1-8 = T1-T8, A = all, F = load TRACE.BIN, C = colour, Q = quit'
                 DB 13, 10, 'Choice: $'
 msg_crlf        DB 13, 10, '$'
 msg_bye         DB 'Bye.', 13, 10, '$'
+msg_col_on      DB 'Colour on', 13, 10, '$'
+msg_col_off     DB 'Colour off', 13, 10, '$'
 msg_head1       DB 13, 10, '=== T$'
 msg_head2       DB ': $'
 msg_head3       DB ' ===', 13, 10, '$'
@@ -106,6 +109,9 @@ msg_total       DB 'Total frames    : $'
 
 class_names     DB 'OK$', 'timing error$', 'malformed$', 'CRC error$'
                 DB 'timeout$', 'exception$', 'unmatched reply$', 'late reply$'
+
+; screen attribute for each class 0..7: 0Ah green, 0Ch red, 0Eh yellow
+class_colors    DB 0Ah, 0Ch, 0Ch, 0Ch, 0Ch, 0Eh, 0Ch, 0Eh
 
 total_names     DB 'OK              : $', 'Timing error    : $'
                 DB 'Malformed       : $', 'CRC error       : $'
@@ -517,9 +523,13 @@ MENU_LOOP:
         CALL PRINT_STR
         MOV AL, BL
         CMP AL, 'Q'
-        JE QUIT
+        JE GO_QUIT                      ; QUIT is too far for a short jump
         CMP AL, 'q'
-        JE QUIT
+        JE GO_QUIT
+        CMP AL, 'C'
+        JE TOGGLE_COLOR
+        CMP AL, 'c'
+        JE TOGGLE_COLOR
         CMP AL, 'A'
         JE RUN_ALL
         CMP AL, 'a'
@@ -536,6 +546,18 @@ MENU_LOOP:
         MOV test_no, AL
         MOV run_count, 1
         JMP START_TEST
+
+GO_QUIT:
+        JMP QUIT
+
+TOGGLE_COLOR:
+        XOR color_on, 1                 ; 0 <-> 1
+        MOV DX, OFFSET msg_col_on
+        JNZ TC_SHOW                     ; ZF is from the XOR
+        MOV DX, OFFSET msg_col_off
+TC_SHOW:
+        CALL PRINT_STR
+        JMP MENU_LOOP
 
 LOAD_FILE:
         MOV AX, 3D00h                   ; DOS open existing file, read-only
@@ -1074,9 +1096,15 @@ UPDATE_COUNT PROC
         MOV DX, OFFSET msg_slave
 UC_DIR:
         CALL PRINT_STR
+        CMP color_on, 0
+        JE UC_PLAIN
+        CALL PRINT_COLOR                ; class name number BL, in colour
+        JMP UC_EOL
+UC_PLAIN:
         MOV SI, OFFSET class_names      ; class name number BL
         MOV CL, BL
         CALL PRINT_NTH
+UC_EOL:
         MOV DX, OFFSET msg_crlf
         CALL PRINT_STR
         POP DI
@@ -1168,6 +1196,51 @@ PN_PRINT:
         POP AX
         RET
 PRINT_NTH ENDP
+
+; PRINT_COLOR - prints the name of class BL (0..7) in its colour.
+;   INT 10h AH=09h sets the character and its colour but does not move the
+;   cursor; INT 21h AH=02h then prints the same character and moves on.
+;   Keeps all registers.
+PRINT_COLOR PROC
+        PUSH AX
+        PUSH BX
+        PUSH CX
+        PUSH DX
+        PUSH SI
+        MOV CL, BL                      ; names to skip
+        MOV BH, 0
+        MOV BL, class_colors[BX]        ; BL = colour, BH = 0 = screen page
+        MOV SI, OFFSET class_names
+PC_FIND:
+        CMP CL, 0
+        JE PC_CHAR
+PC_SKIP:
+        MOV AL, [SI]                    ; skip to just after the next '$'
+        INC SI
+        CMP AL, '$'
+        JNE PC_SKIP
+        DEC CL
+        JMP PC_FIND
+PC_CHAR:
+        MOV AL, [SI]
+        CMP AL, '$'
+        JE PC_RET
+        INC SI
+        MOV DL, AL
+        MOV CX, 1                       ; one copy of the character
+        MOV AH, 09h
+        INT 10h
+        MOV AH, 02h                     ; DL = the same character
+        INT 21h
+        JMP PC_CHAR
+PC_RET:
+        POP SI
+        POP DX
+        POP CX
+        POP BX
+        POP AX
+        RET
+PRINT_COLOR ENDP
 
 ; PRINT_NUM - prints AX as an unsigned decimal number (0..65535).
 ;   Divides by 10 repeatedly, pushes the digits, then pops them in order.
