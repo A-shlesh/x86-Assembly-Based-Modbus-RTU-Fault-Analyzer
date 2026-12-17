@@ -79,6 +79,7 @@ test_no         DB 1            ; test being run (1..8)
 run_count       DB 1            ; how many tests are still to run
 
 frame_buf       DB 256 DUP(0)   ; the frame being built
+file_buf        DB 4096 DUP(0)  ; external TRACE.BIN buffer (max 1023 records)
 
 ;----------------------------------------------------------------------------
 ; Text. Lists of strings are '$'-terminated one after another;
@@ -87,13 +88,16 @@ frame_buf       DB 256 DUP(0)   ; the frame being built
 msg_title       DB 'Modbus RTU Fault Analyzer (8086)', 13, 10, '$'
 msg_crc_ok      DB 'CRC16 self-test (01 03 00 00 00 0A -> C5 CD): PASS', 13, 10, '$'
 msg_crc_bad     DB 'CRC16 self-test (01 03 00 00 00 0A -> C5 CD): FAIL', 13, 10, '$'
-msg_menu        DB 13, 10, 'Menu: 1-8 = run test T1-T8, A = run all, Q = quit'
+msg_menu        DB 13, 10, 'Menu: 1-8 = T1-T8, A = all, F = load TRACE.BIN, Q = quit'
                 DB 13, 10, 'Choice: $'
 msg_crlf        DB 13, 10, '$'
 msg_bye         DB 'Bye.', 13, 10, '$'
 msg_head1       DB 13, 10, '=== T$'
 msg_head2       DB ': $'
 msg_head3       DB ' ===', 13, 10, '$'
+msg_head_file   DB 13, 10, '=== File: TRACE.BIN ===', 13, 10, '$'
+msg_file_err    DB 'Could not open/read TRACE.BIN', 13, 10, '$'
+trace_fname     DB 'TRACE.BIN', 0
 msg_frame       DB 'Frame $'
 msg_master      DB ' (M): $'
 msg_slave       DB ' (S): $'
@@ -520,6 +524,10 @@ MENU_LOOP:
         JE RUN_ALL
         CMP AL, 'a'
         JE RUN_ALL
+        CMP AL, 'F'
+        JE LOAD_FILE
+        CMP AL, 'f'
+        JE LOAD_FILE
         CMP AL, '1'
         JB MENU_LOOP
         CMP AL, '8'
@@ -528,6 +536,37 @@ MENU_LOOP:
         MOV test_no, AL
         MOV run_count, 1
         JMP START_TEST
+
+LOAD_FILE:
+        MOV AX, 3D00h                   ; DOS open existing file, read-only
+        MOV DX, OFFSET trace_fname
+        INT 21h
+        JC LF_ERR
+        MOV BX, AX                      ; BX = file handle
+        MOV AH, 3Fh                     ; DOS read from file
+        MOV CX, 4092                    ; leave 4 bytes for safety 0FFh sentinel
+        MOV DX, OFFSET file_buf
+        INT 21h
+        PUSHF
+        PUSH AX
+        MOV AH, 3Eh                     ; DOS close file
+        INT 21h
+        POP AX
+        POPF
+        JC LF_ERR
+        AND AX, 0FFFCh                  ; keep whole 4-byte records
+        MOV DI, OFFSET file_buf
+        ADD DI, AX
+        MOV BYTE PTR [DI], 0FFh         ; guarantee end-of-trace marker
+        MOV trace_ptr, OFFSET file_buf
+        MOV run_count, 1
+        MOV DX, OFFSET msg_head_file
+        CALL PRINT_STR
+        JMP RESET_STATE
+LF_ERR:
+        MOV DX, OFFSET msg_file_err
+        CALL PRINT_STR
+        JMP MENU_LOOP
 
 RUN_ALL:
         MOV test_no, 1
@@ -567,6 +606,7 @@ FOUND_TRACE:
         MOV DX, OFFSET msg_head3
         CALL PRINT_STR
 
+RESET_STATE:
         ; reset the parser state and the counters for this test
         MOV p_mode, 0
         MOV frame_len, 0

@@ -190,7 +190,7 @@ def analyze(trace):
 # ---- output ----------------------------------------------------------------
 BANNER = ("Modbus RTU Fault Analyzer (8086)\r\n"
           "CRC16 self-test (01 03 00 00 00 0A -> C5 CD): PASS\r\n")
-MENU = ("\r\nMenu: 1-8 = run test T1-T8, A = run all, Q = quit\r\n"
+MENU = ("\r\nMenu: 1-8 = T1-T8, A = all, F = load TRACE.BIN, Q = quit\r\n"
         "Choice: ")
 
 
