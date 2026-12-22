@@ -69,7 +69,8 @@ pre{font:.88rem/1.45 var(--mono);background:var(--tint);border-radius:6px;paddin
 details{margin-top:22px}summary{cursor:pointer;color:var(--main);font-weight:600}
 
 /* watch */
-.stage{display:grid;grid-template-columns:170px 1fr 170px;align-items:center;margin:16px 0 0}
+.req{margin:14px 0 0}.req b{font-family:var(--mono)}
+.stage{display:grid;grid-template-columns:170px 1fr 170px;align-items:center;margin:10px 0 0}
 .box{border:2px solid #b5c2cb;border-radius:8px;text-align:center;padding:14px 8px;font-weight:600}
 .box.cpu{background:var(--main);border-color:var(--main);color:#fff;font-size:1.3rem;padding:10px 8px}
 .wire{position:relative;height:46px}
@@ -200,6 +201,7 @@ footer nav{align-items:center}footer nav button{padding:8px 10px}
   <p class="lead">Choose what goes wrong, then press Play.</p>
   <div class="row" id="breakBtns" role="group" aria-label="What goes wrong"></div>
 
+  <p class="req" id="wReq"></p>
   <div class="stage">
     <div class="box" id="wFrom"></div>
     <div class="wire" id="wWire"><span class="chip" id="wChip"></span></div>
@@ -569,6 +571,8 @@ function watchLoad(id) {
   const trace = brokenTrace(id), res = analyzeTrace(trace), f = res.frames[res.frames.length - 1];
   W = { f, steps: watchSteps(trace, f), i: -1 };
   $("wFrom").textContent = f.dir === MASTER ? "Controller" : "Device " + f.buf[0];
+  if (f.dir === MASTER) $("wReq").textContent = "This time we check the request itself, byte by byte.";
+  else $("wReq").replaceChildren("Request sent: ", el("b", "", REQ03.map(b => hx(b)).join(" ")), " (Device 1, send me 2 registers)");
   watchDraw();
 }
 function watchDraw() {
