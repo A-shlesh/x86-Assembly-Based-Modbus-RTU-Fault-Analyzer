@@ -27,6 +27,7 @@ p{margin:0 0 12px;max-width:75ch}
 .lead{color:var(--soft);font-size:1.05rem;margin-bottom:22px}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #6db6d1;outline-offset:2px}
 .btn{font:inherit;padding:8px 15px;border:1px solid #b5c2cb;border-radius:6px;background:#fff;color:var(--ink);cursor:pointer}
+.btn:disabled{opacity:.45;cursor:default}
 .btn:hover{border-color:var(--main);color:var(--main)}
 .btn[aria-pressed=true],.btn.primary{background:var(--main);border-color:var(--main);color:#fff}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -67,7 +68,37 @@ td{border-bottom:1px solid var(--line);padding:9px 14px 9px 0;vertical-align:top
 pre{font:.88rem/1.45 var(--mono);background:var(--tint);border-radius:6px;padding:14px 16px;margin:10px 0 0;overflow-x:auto}
 details{margin-top:22px}summary{cursor:pointer;color:var(--main);font-weight:600}
 
-/* break + crc + data */
+/* watch */
+.stage{display:grid;grid-template-columns:170px 1fr 170px;align-items:center;margin:16px 0 0}
+.box{border:2px solid #b5c2cb;border-radius:8px;text-align:center;padding:14px 8px;font-weight:600}
+.box.cpu{background:var(--main);border-color:var(--main);color:#fff;font-size:1.3rem;padding:10px 8px}
+.wire{position:relative;height:46px}
+.wire::before{content:"";position:absolute;left:0;right:0;top:21px;height:4px;background:#b5c2cb}
+.wire.cut::before{background:repeating-linear-gradient(90deg,var(--bad) 0 14px,transparent 14px 28px)}
+.chip{position:absolute;top:0;left:0;width:56px;height:46px;line-height:46px;text-align:center;border-radius:6px;background:var(--main);color:#fff;font:700 1.15rem/46px var(--mono);opacity:0}
+.tag{font-size:.88rem;color:var(--soft);margin:11px 0 5px}
+.buf{display:flex;flex-wrap:wrap;gap:6px}
+.buf span{width:62px;height:46px;font:700 1.15rem/42px var(--mono);text-align:center;border:2px dashed #c6d0d8;border-radius:6px}
+.buf .in{border:2px solid #b5c2cb;background:var(--tint)}
+.buf .cur{border-color:var(--main);background:var(--main);color:#fff}
+.buf .good,.buf .wrong{border-style:solid}
+.buf .good{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.buf .wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.live{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.live div{border:1px solid var(--line);border-radius:6px;padding:8px 12px;transition:background .3s,border-color .3s}
+.live .hot{background:var(--main-tint);border-color:var(--main)}
+.live span{font:700 .95rem var(--mono);color:var(--main)}
+.live b{display:block;font:700 1.45rem/1.3 var(--mono)}
+.live small{color:var(--soft);font-size:.82rem}
+.talk{display:grid;grid-template-columns:1fr auto;gap:28px;align-items:start;margin-top:16px}#page-watch .lead{margin-bottom:14px}
+.now{min-height:4.2rem;font-size:1.1rem}.now p{margin:0 0 4px}.now code{color:var(--soft);font-size:.98rem}
+.end{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;margin-top:10px;min-height:5rem;visibility:hidden}
+.end.on{visibility:visible}.end p{margin-bottom:8px}
+.verdict{font-size:1.6rem;font-weight:700;padding:12px 26px;border-radius:10px}
+.checks{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.92rem;color:var(--ok)}.checks .x{color:var(--bad);font-weight:600}
+.clues{margin:0 0 14px}.clues th{width:34%;border-bottom:1px solid var(--line);padding:9px 14px 9px 0;font-size:.92rem;vertical-align:top}.clues td{overflow-wrap:anywhere}
+
+/* crc + data */
 input[type=text],textarea,select{font:1rem var(--mono);width:100%;padding:9px 11px;border:1px solid #b5c2cb;border-radius:6px;color:var(--ink);background:#fff}
 select{width:auto;font-family:inherit}
 textarea{font-size:.84rem;line-height:1.55;white-space:pre;overflow:auto}
@@ -87,7 +118,7 @@ label{font-weight:600}
 footer{border-top:1px solid var(--line);color:var(--soft);font-size:.88rem;padding:4px 0 16px}
 footer nav{align-items:center}footer nav button{padding:8px 10px}
 @media(max-width:980px){.two,.split,.regs{grid-template-columns:1fr;gap:0}}
-@media(max-width:560px){html{font-size:16px}header{position:static}.wrap{padding:0 16px}.facts{grid-template-columns:repeat(2,1fr)}.bits{gap:2px}.bits i{font-size:.8rem;padding:6px 0}nav button{padding:8px 10px}.brand{padding-bottom:0}}
+@media(max-width:560px){html{font-size:16px}header{position:static}.wrap{padding:0 16px}.facts{grid-template-columns:repeat(2,1fr)}.bits{gap:2px}.bits i{font-size:.8rem;padding:6px 0}.talk{grid-template-columns:1fr;gap:8px}.stage{grid-template-columns:92px 1fr 76px}.box{padding:12px 4px;font-size:.85rem}.box.cpu{font-size:1rem;padding:12px 4px}.live{grid-template-columns:repeat(2,1fr)}.buf span{width:46px}.end{grid-template-columns:1fr;gap:12px;justify-items:start}nav button{padding:8px 10px}.brand{padding-bottom:0}}
 </style>
 </head>
 <body>
@@ -96,7 +127,7 @@ footer nav{align-items:center}footer nav button{padding:8px 10px}
   <nav aria-label="Pages">
     <button data-page="cpu">8086</button>
     <button data-page="faults">Faults</button>
-    <button data-page="break">Try it</button>
+    <button data-page="watch">Watch it work</button>
   </nav>
 </div></header>
 
@@ -154,25 +185,45 @@ footer nav{align-items:center}footer nav button{padding:8px 10px}
     <div class="example" aria-live="polite">
       <h2 id="exName"></h2>
       <p id="exStory"></p>
+      <table class="clues" id="clues" hidden></table>
       <p class="sum" id="exBytes"></p>
       <p id="exWhy"></p>
+      <div class="row"><button class="btn" id="guessBtn">Guess the fault</button><button class="btn" id="showBtn" hidden>Show the answer</button><button class="btn" id="stopBtn" hidden>Stop guessing</button></div>
     </div>
   </div>
   <details><summary id="frameTitle"></summary><table class="frames"><tbody id="frames"></tbody></table></details>
   <details><summary>Show what the 8086 program prints</summary><pre id="dos"></pre></details>
 </section>
 
-<section id="page-break" hidden>
-  <h1>Try it</h1>
-  <p class="lead">Choose what goes wrong and see what our rules say.</p>
-  <div class="two">
-    <div>
-      <div class="row" id="breakBtns" role="group" aria-label="What goes wrong"></div>
-    </div>
-    <div>
-      <h2 style="margin-top:0">Result</h2>
-      <table class="frames"><tbody id="breakFrames"></tbody></table>
-    </div>
+<section id="page-watch" hidden>
+  <h1>Watch it work</h1>
+  <p class="lead">Choose what goes wrong, then press Play.</p>
+  <div class="row" id="breakBtns" role="group" aria-label="What goes wrong"></div>
+
+  <div class="stage">
+    <div class="box" id="wFrom"></div>
+    <div class="wire" id="wWire"><span class="chip" id="wChip"></span></div>
+    <div class="box cpu">8086</div>
+  </div>
+
+  <h3 class="tag">Message buffer</h3>
+  <div class="buf" id="wBuf"></div>
+
+  <h3 class="tag">Registers</h3>
+  <div class="live" id="wRegs"></div>
+
+  <div class="talk">
+  <div class="now" aria-live="polite"><p id="wSay"></p><code id="wCode"></code></div>
+  <div class="row">
+    <button class="btn primary" id="wPlay">Play</button>
+    <button class="btn" id="wNext">Next step</button>
+    <button class="btn" id="wReset">Start again</button>
+  </div>
+  </div>
+
+  <div id="wEnd" class="end">
+    <div class="verdict" id="wVerdict"></div>
+    <div><p id="wWhy"></p><div class="checks" id="wChecks"></div></div>
   </div>
 </section>
 
@@ -270,7 +321,8 @@ function analyzeTrace(trace) {
     }
     pending = null;
     const exception = dir === SLAVE && n >= 2 && (buf[1] & 0x80) !== 0;
-    const cls = [false, badGap, malformed, crcBad, timeout, exception, unmatched, late].indexOf(true);
+    f.flags = [false, badGap, malformed, crcBad, timeout, exception, unmatched, late];
+    const cls = f.flags.indexOf(true);
     const why = {
       1: "A pause of 4 to 6 ticks cut this message in the middle",
       2: sizeBad ? `Length is ${n} bytes, but it must be 4 to 256` : want === null
@@ -287,8 +339,8 @@ function analyzeTrace(trace) {
   }
 
   let cur = null, ignoring = false;
-  for (const [dir, b, gap, note] of trace) {
-    const start = () => { cur = { buf: [b], dir, gap, note }; };
+  for (const [at, [dir, b, gap, note]] of trace.entries()) {
+    const start = () => { cur = { buf: [b], dir, gap, note, at }; };
     if (ignoring) { if (gap >= 7) { ignoring = false; start(); } continue; }
     if (!cur) start();
     else if (gap <= 3) cur.buf.push(b);
@@ -371,7 +423,7 @@ function show(id) {
   document.querySelectorAll("nav button").forEach(b => b.dataset.page === id ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => { location.hash = b.dataset.page; });
-addEventListener("hashchange", () => { show(location.hash.slice(1)); scrollTo(0, 0); });
+addEventListener("hashchange", () => { watchStop(); stopPlay(); show(location.hash.slice(1)); scrollTo(0, 0); });
 
 // 8086 page
 const REGS = [
@@ -411,8 +463,10 @@ const FAULTS = [
   [2, "The message length is wrong"],
   [4, "No reply came"]
 ];
+let guess = null, left = [];
 const factory = parseCsvText(FACTORY_CSV), factoryRes = analyzeTrace(factory);
 function pickFault(cls) {
+  if (guess !== null) return answer(cls);
   const f = factoryRes.frames.find(x => x.cls === cls);
   document.querySelectorAll("#faultList .fault").forEach(b => b.setAttribute("aria-pressed", Number(b.dataset.cls) === cls));
   $("exName").textContent = cap(CLASS_TEXT[cls]);
@@ -425,15 +479,54 @@ $("faultList").append(...FAULTS.map(([c, text]) => {
   b.append(el("b", "", cap(CLASS_TEXT[c])), el("small", "", text));
   return b;
 }));
+function clueRows(f) {
+  const hex = b => b.map(x => hx(x)).join(" ");
+  if (f.dir === MASTER) {
+    let end = f.at + f.buf.length; const n = end;
+    while (end < factory.length && factory[end][2] < 7) end++;
+    const tail = factory.slice(n, end).map(x => x[1]);
+    return [["Request", hex(f.buf) + (tail.length ? "  (short pause)  " + hex(tail) : "")], ["Reply", tail.length ? "Not sent" : "Nothing came"]];
+  }
+  const req = factoryRes.frames.find(x => x.no === f.no - 1), c = crc16(f.buf.slice(0, -2));
+  const rows = [["Request", hex(req.buf)], ["Reply", hex(f.buf)], ["Reply time", Math.round(f.gap * TICK_MS) + " ms (limit: about 100 ms)"], ["CRC we calculate", hx(c & 0xFF) + " " + hx(c >> 8)]];
+  if (f.buf[1] === 3) rows.push(["Data bytes", `${f.buf[2]} promised, ${f.buf.length - 5} received`]);
+  return rows;
+}
+function guessMode(on) {
+  $("clues").hidden = $("showBtn").hidden = $("stopBtn").hidden = !on;
+  $("exBytes").hidden = on;
+  $("guessBtn").textContent = on ? "Next one" : "Guess the fault";
+}
+function nextGuess() {
+  if (!left.length) left = FAULTS.map(f => f[0]).sort(() => Math.random() - .5);
+  let c = left.pop();
+  if (c === guess && left.length) { left.unshift(c); c = left.pop(); }
+  guess = c; guessMode(true);
+  document.querySelectorAll("#faultList .fault").forEach(b => b.setAttribute("aria-pressed", "false"));
+  $("exName").textContent = "Which fault is this?";
+  $("exStory").textContent = "Look at the clues, then click a fault on the left.";
+  $("clues").replaceChildren(...clueRows(factoryRes.frames.find(x => x.cls === c)).map(([k, v]) => { const tr = el("tr"); tr.append(el("th", "", k), el("td", "hex", v)); return tr; }));
+  $("exWhy").textContent = "";
+}
+function answer(cls, shown) {
+  document.querySelectorAll("#faultList .fault").forEach(b => b.setAttribute("aria-pressed", Number(b.dataset.cls) === cls));
+  if (cls !== guess) { $("exName").textContent = "Not " + CLASS_TEXT[cls]; $("exStory").textContent = "Try again."; $("exWhy").textContent = ""; return; }
+  const f = factoryRes.frames.find(x => x.cls === cls);
+  $("exName").textContent = (shown ? "It is " : "Correct: ") + CLASS_TEXT[cls];
+  $("exStory").textContent = "How we know: " + f.why + ".";
+}
+$("guessBtn").onclick = nextGuess;
+$("showBtn").onclick = () => answer(guess, true);
+$("stopBtn").onclick = () => { const c = guess; guess = null; left = []; guessMode(false); pickFault(c); };
 drawFrames($("frames"), factoryRes, factory);
 $("frameTitle").textContent = `Show all ${factoryRes.frames.length} messages`;
 $("dos").textContent = dosText("File: TRACE.BIN", factoryRes);
 pickFault(FAULTS[0][0]);
 
-// break page
-const BREAKS = [["ok", "Nothing"], ["flip", "Flip one bit"], ["pause", "Pause in the middle"], ["slow", "Slow reply"], ["exc", "Device refuses"], ["wrong", "Wrong device replies"], ["short", "Cut the reply short"], ["none", "No reply"]];
+// watch page
+const BREAKS = [["ok", "Nothing wrong"], ["flip", "Flip one bit"], ["pause", "Pause inside"], ["slow", "Slow reply"], ["exc", "Device refuses"], ["wrong", "Wrong device"], ["short", "Cut it short"], ["none", "No reply"]];
 for (const [id, text] of BREAKS) {
-  const b = el("button", "btn", text); b.id = "b-" + id; b.onclick = () => drawBreak(id);
+  const b = el("button", "btn", text); b.id = "b-" + id; b.onclick = () => watchLoad(id);
   $("breakBtns").append(b);
 }
 function brokenTrace(id) {
@@ -445,11 +538,66 @@ function brokenTrace(id) {
   if (id === "flip") rep[4] ^= 1;
   return [...req, ...fr(SLAVE, rep, id === "slow" ? 384 : 30)];
 }
-function drawBreak(id) {
-  BREAKS.forEach(([x]) => $("b-" + x).setAttribute("aria-pressed", x === id));
-  const trace = brokenTrace(id);
-  drawFrames($("breakFrames"), analyzeTrace(trace), trace);
+const REG_INFO = [["AX", "CRC so far"], ["CX", "bytes left"], ["DX", "gap in ticks"], ["SI", "position to read"], ["DI", "position to write"]];
+const CHECKS = [[1, "No pause inside"], [2, "Length"], [3, "CRC"], [4, "Not timed out"], [5, "No exception"], [6, "Right device"], [7, "On time"]];
+let W = null, wTimer = null;
+
+// The same order of work as MAIN: read every byte, then CRC16, then the checks
+function watchSteps(trace, f) {
+  const n = f.buf.length, steps = [], pause = trace[f.at + n], cut = f.flags[1];
+  f.buf.forEach((b, i) => {
+    const gap = trace[f.at + i][2];
+    steps.push({ fly: hx(b), got: i + 1, cur: i, regs: { DX: gap, SI: i + 1, DI: i }, code: "MOV frame_buf[DI], AL",
+      say: i ? `Read byte ${i + 1} and store it.` : f.dir === MASTER ? "Read the first byte. A long silence means a new message starts."
+        : `Read the first byte. The reply took ${gap} ticks (${Math.round(gap * TICK_MS)} ms)${gap > LATE_TICKS ? ", more than our limit of " + LATE_TICKS : ""}.` });
+  });
+  if (cut) steps.push({ got: n, cut: true, regs: { DX: pause[2] }, code: "CMP DX, 6", say: `A pause of ${pause[2]} ticks in the middle. The message is cut here and the rest is ignored.` });
+  for (let i = 0; i < n - 2; i++) steps.push({ got: n, cur: i, regs: { AX: hx(crc16(f.buf.slice(0, i + 1)), 4) + "h", CX: n - 2 - i, SI: i + 1 }, code: "XOR AL, [SI]  then 8 times SHR AX, 1",
+    say: `Add byte ${i + 1} to the CRC.` });
+  const c = crc16(f.buf.slice(0, -2)), bad = f.flags[3];
+  steps.push({ got: n, crc: bad ? "wrong" : "good", regs: { AX: hx(c, 4) + "h", CX: 0, DI: n }, code: "CMP AX, [DI-2]",
+    say: `Compare with the last two bytes. We got ${hx(c & 0xFF)} ${hx(c >> 8)} (low byte first), and the message says ${hx(f.buf[n - 2])} ${hx(f.buf[n - 1])}. ${bad ? "They are different." : "They match."}` });
+  if (f.cls === 4) steps.push({ got: n, cut: true, regs: {}, code: "CMP pend_flag, 0", say: "The request is fine, but the recording ends and no reply came." });
+  steps.push({ got: n, crc: bad ? "wrong" : "good", regs: {}, end: true, code: "CALL CLASSIFY_ERROR",
+    say: f.cls === 0 ? "Every check passes." : f.flags.filter(Boolean).length > 1 ? "Several checks failed. The first one in the list is reported." : "Go through the checks in order and report the first one that fails." });
+  return steps;
 }
+function watchStop() { clearInterval(wTimer); wTimer = null; $("wPlay").textContent = "Play"; }
+function watchLoad(id) {
+  watchStop();
+  BREAKS.forEach(([x]) => $("b-" + x).setAttribute("aria-pressed", x === id));
+  const trace = brokenTrace(id), res = analyzeTrace(trace), f = res.frames[res.frames.length - 1];
+  W = { f, steps: watchSteps(trace, f), i: -1 };
+  $("wFrom").textContent = f.dir === MASTER ? "Controller" : "Device " + f.buf[0];
+  watchDraw();
+}
+function watchDraw() {
+  const { f, steps, i } = W, st = steps[i] || { got: 0, regs: {}, say: `Ready. ${f.dir === MASTER ? "The controller sends a request" : "The device replies"} with ${f.buf.length} bytes.`, code: "" };
+  const now = {}; steps.slice(0, i + 1).forEach(x => Object.assign(now, x.regs));
+  $("wRegs").replaceChildren(...REG_INFO.map(([r, what]) => { const d = el("div", r in st.regs ? "hot" : ""); d.append(el("span", "", r), el("b", "", now[r] ?? "-"), el("small", "", what)); return d; }));
+  $("wBuf").replaceChildren(...f.buf.map((b, k) => el("span", k >= st.got ? "" : k === st.cur ? "cur" : st.crc && k >= f.buf.length - 2 ? st.crc : "in", k < st.got ? hx(b) : "")));
+  $("wWire").classList.toggle("cut", !!st.cut);
+  $("wSay").textContent = st.say; $("wCode").textContent = st.code;
+  $("wEnd").classList.toggle("on", !!st.end);
+  $("wVerdict").className = "verdict " + tone(f.cls); $("wVerdict").textContent = cap(CLASS_TEXT[f.cls]);
+  $("wWhy").textContent = f.why + ".";
+  $("wChecks").replaceChildren(...CHECKS.map(([c, t]) => { const bad = f.flags[c] || f.cls === c; return el("span", bad ? "x" : "", (bad ? "✗ " : "✓ ") + t); }));
+  $("wNext").disabled = !!st.end;
+  if (st.end) { watchStop(); $("wPlay").textContent = "Play again"; }
+  $("wChip").getAnimations().forEach(a => a.cancel());
+  if (st.fly && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const chip = $("wChip"), far = $("wWire").clientWidth - 56; chip.textContent = st.fly;
+    chip.animate([{ transform: "none", opacity: 1 }, { transform: `translateX(${far}px)`, opacity: 1, offset: .92 }, { transform: `translateX(${far}px)`, opacity: 0 }], { duration: 650, easing: "ease-in-out" });
+  }
+}
+function watchStep() { if (W.i < W.steps.length - 1) { W.i++; watchDraw(); } }
+$("wNext").onclick = () => { watchStop(); watchStep(); };
+$("wReset").onclick = () => { watchStop(); W.i = -1; watchDraw(); };
+$("wPlay").onclick = () => {
+  if (wTimer) return watchStop();
+  if (W.i === W.steps.length - 1) W.i = -1;
+  wTimer = setInterval(watchStep, 850); $("wPlay").textContent = "Pause"; watchStep();
+};
 
 // CRC page
 let S = null, timer = null;
@@ -524,7 +672,7 @@ $("file").onchange = async e => {
   e.target.value = "";
 };
 
-$("csvReset").onclick(); drawBreak("ok"); crcReset(); show(location.hash.slice(1));
+$("csvReset").onclick(); watchLoad("flip"); crcReset(); show(location.hash.slice(1));
 </script>
 </body>
 </html>

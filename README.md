@@ -74,8 +74,9 @@ installing DOSBox, JWasm, or EMU8086:
    - **8086:** the 14 registers and what we use them for, data and address
      lines, and flags.
    - **Faults:** each fault in one line. Click one to see an example from the
-     factory data.
-   - **Try it:** choose what goes wrong and see the result.
+     factory data, or play "Guess the fault".
+   - **Watch it work:** an animation of how the program reads a message, with
+     the registers changing at each step, and then the result.
    - **CRC steps** (link at the bottom): watch `AX`, `BL`, `CX` and the carry flag bit by bit.
    - **Edit the data** (link at the bottom): change the CSV, check it, and download a `TRACE.BIN`
      for `modbus.exe`. It also opens `.csv` and `.bin` files.
