@@ -57,8 +57,8 @@ sys.exit(1)
 $CheckPy | python -
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-# 4. Generate TRACE.BIN from real_industrial_capture.csv and verify option F in DOSBox
-python tools\import_trace.py csv tests\real_industrial_capture.csv -o "$OutDir\TRACE.BIN" | Out-Null
+# 4. Generate TRACE.BIN from factory_sample.csv and verify option F in DOSBox
+python tools\import_trace.py csv tests\factory_sample.csv -o "$OutDir\TRACE.BIN" | Out-Null
 [System.IO.File]::WriteAllText("$OutDir\keys_f.txt", "FQ")
 $ArgStrF = "-noconsole -c `"mount c .`" -c `"c:`" -c `"modbus.exe < keys_f.txt > file_out.raw`" -c `"exit`""
 $ProcF = Start-Process -FilePath $DosBox -WorkingDirectory $OutDir -ArgumentList $ArgStrF -Wait -PassThru
@@ -72,7 +72,7 @@ import sys
 sys.path.insert(0, 'tools')
 import import_trace as it, reference as ref
 
-recs = it.load_csv('tests/real_industrial_capture.csv')
+recs = it.load_csv('tests/factory_sample.csv')
 lines, counts = ref.analyze(recs)
 exp_lines = ['=== File: TRACE.BIN ===']
 for no, d, cls in lines:
@@ -85,7 +85,7 @@ exp_lines.append(f"Total frames    : {sum(counts)}")
 act = open('tests/out/FILE_OUT.RAW', 'rb').read().decode('ascii').replace('\r\n', '\n')
 block = '\n'.join(exp_lines)
 if block in act:
-    print('TRACE.BIN (F): PASS (11 real-world frames verified)')
+    print(f'TRACE.BIN (F): PASS ({len(lines)} factory sample frames verified)')
     sys.exit(0)
 print('TRACE.BIN output mismatch:\n' + act)
 sys.exit(1)
