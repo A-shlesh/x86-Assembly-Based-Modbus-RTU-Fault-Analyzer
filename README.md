@@ -39,15 +39,17 @@ and **4 small print helpers** (`PRINT_STR`, `PRINT_NUM`, `PRINT_NTH`,
 
 ```text
 ├── demo/
-│   └── index.html                               # Zero-setup interactive browser demo (for teachers)
+│   └── index.html                               # Dashboard: 8086 basics, faults, CRC steps (no setup)
 ├── docs/
+│   ├── ADLD_Components_Explanation.md / .pdf    # Which ADLD & CO blocks the program uses
 │   ├── Modbus RTU Fault Analyzer Synopsis.pdf   # Project synopsis & block diagram
 │   └── Simple Project and Demo Guide.pdf        # Plain-language guide, demo script & likely questions
 ├── src/
 │   └── modbus.asm                               # Complete 8086 assembly program + T1–T8 traces
 ├── tests/
 │   ├── expected.md                              # Byte-by-byte traces & expected outputs
-│   ├── real_industrial_capture.csv              # Real-world PLC/Meter/VFD RS-485 capture
+│   ├── factory_sample.csv                       # Demo data: made-up factory line, every fault once
+│   ├── real_industrial_capture.csv              # Earlier PLC/meter/VFD sample trace
 │   ├── brainchild-io-16do.sr                    # Logic-analyzer capture of a real Modbus module (sigrok)
 │   ├── sigrok_io16do_03_06.csv                  # Its 03 and 06 frames (8 frames, all OK)
 │   └── sigrok_io16do_all.csv                    # All 30 frames, including unsupported functions
@@ -69,14 +71,14 @@ installing DOSBox, JWasm, or EMU8086:
 1. Open [demo/index.html](demo/index.html) directly in Chrome/Edge/Firefox (works
    offline via `file://`, or host the repo with **GitHub Pages** for a live URL).
 2. Inside the demo:
-   - **Tab 1 — Fault Analyzer & Live Fault Injector:** Click `T1`–`T8`, `A`, or
-     `F` (Real Industrial Trace), or flip bits, adjust response timing sliders
-     (`0–2000` ticks), and inject exceptions/bad gaps live.
-   - **Tab 2 — 8086 `CRC16` Single-Stepper:** Step bit-by-bit (`SHR AX, 1`,
-     `XOR AX, A001h`) and watch `AX`, `BL`, `CX`, `SI`, and Carry Flag `CF` change
-     live.
-   - **Tab 3 — Upload / Paste Real Capture:** Drop a `TRACE.BIN` or `.csv`
-     capture (or download a `TRACE.BIN` to feed into `modbus.exe`).
+   - **8086 processor:** the 14 registers and what we use them for, address and
+     data lines, flags, and the instructions in our program.
+   - **Fault analyzer:** each fault in one line, with the factory data or
+     `T1`–`T8`. Click a fault to see its messages.
+   - **Break a message:** choose what goes wrong and see the result.
+   - **CRC steps:** watch `AX`, `BL`, `CX` and the carry flag bit by bit.
+   - **Edit the data:** change the CSV, check it, and download a `TRACE.BIN`
+     for `modbus.exe`. It also opens `.csv` and `.bin` files.
 
 ## How to run (8086 Executable)
 
@@ -110,16 +112,16 @@ At startup, the program runs a built-in CRC-16 self-test on `01 03 00 00 00 0A`
 powershell -ExecutionPolicy Bypass -File tools\run_tests.ps1
 ```
 
-**Interactive run in DOSBox (to use the menu + real-world `TRACE.BIN` yourself):**
+**Interactive run in DOSBox (to use the menu + factory data in `TRACE.BIN` yourself):**
 
 ```powershell
 mkdir tests\out -Force
 jwasm -W3 -mz -Fo="tests\out\modbus.exe" src\modbus.asm
-python tools\import_trace.py csv tests\real_industrial_capture.csv -o tests\out\TRACE.BIN
+python tools\import_trace.py csv tests\factory_sample.csv -o tests\out\TRACE.BIN
 & "C:\Program Files (x86)\DOSBox-0.74-3\DOSBox.exe" -c "mount c tests\out" -c "c:" -c "modbus.exe"
 ```
 
-Inside DOSBox, press `F` to analyze the real-world PLC/Meter/VFD capture in `TRACE.BIN`.
+Inside DOSBox, press `F` to analyze the factory data (expected: 18 frames, 11 OK and each fault once). It is sample data written by hand, not a recording.
 
 *(Note: WinLibs JWasm v2.12pre outputs a valid `modbus.exe` with `0 warnings, 0 errors`, even if it prints `Error A2168: General Failure` on exit.)*
 
@@ -203,13 +205,13 @@ python tools/reference.py markdown
 python tools/reference.py splice src/modbus.asm
 ```
 
-### `tools/import_trace.py` (Real-world CSV or live RS-485 COM port -> `TRACE.BIN`)
+### `tools/import_trace.py` (CSV or live RS-485 COM port -> `TRACE.BIN`)
 
 Converts real Modbus RTU captures into the 4-byte binary format (`TRACE.BIN`, up to 1023 records) read by menu option `F`:
 
 ```powershell
-# Convert the included real-world industrial capture (PLC + Energy Meter + VFD + Temp Sensor)
-python tools\import_trace.py csv tests\real_industrial_capture.csv -o tests\out\TRACE.BIN
+# Convert the made-up factory data (every fault once)
+python tools\import_trace.py csv tests\factory_sample.csv -o tests\out\TRACE.BIN
 
 # Or capture live traffic from a USB-to-RS-485 adapter (requires: pip install pyserial)
 python tools\import_trace.py capture --port COM3 --baud 9600 --seconds 5 -o tests\out\TRACE.BIN

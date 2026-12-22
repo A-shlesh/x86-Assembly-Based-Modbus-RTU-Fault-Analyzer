@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated 2026-12-17.
+Last updated 2026-12-22.
 
 ## Summary
 
@@ -13,9 +13,9 @@ Last updated 2026-12-17.
   byte in `emu2`.
 - **External `TRACE.BIN` file loading passes in DOSBox 0.74-3.** Menu option `F`
   loads `TRACE.BIN` via DOS `INT 21h` (`3Dh`/`3Fh`/`3Eh`) into `file_buf`
-  (up to 1023 records). Tested with `tests/real_industrial_capture.csv`
-  converted by `tools/import_trace.py` (11 real-world PLC/Meter/VFD frames:
-  7 OK, 1 CRC error, 1 exception, 1 late reply, 1 timeout) and tested missing
+  (up to 1023 records). Tested with `tests/factory_sample.csv`
+  converted by `tools/import_trace.py` (18 hand-written frames: 11 OK and each
+  of the 7 faults once, all visible on one 25-line screen) and tested missing
   `TRACE.BIN` handling (`Could not open/read TRACE.BIN`).
 - **Real device capture passes in DOSBox.** `tests/sigrok_io16do_03_06.csv`
   (8 frames decoded from a public sigrok recording of a Brainchild IO-16DO

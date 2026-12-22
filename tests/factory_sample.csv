@@ -1,0 +1,24 @@
+# SAMPLE DATA: a made-up factory line, written by hand to show every fault once.
+# It was not recorded from a real plant.
+# baud: 9600
+# devices: 1=Motor drive; 2=Energy meter; 3=Oven sensor; 4=Pump
+gap_ms,dir,hex_bytes,note
+15.0,M,02 03 00 00 00 02 C4 38,Controller asks the energy meter for the voltage
+18.0,S,02 03 04 43 66 00 00 3C A8,Energy meter answers 230.0 V
+30.0,M,01 06 20 01 13 88 DE 9C,Controller sets the conveyor motor to 50.00 Hz
+16.0,S,01 06 20 01 13 88 DE 9C,Motor drive confirms
+30.0,M,03 03 00 00 00 01 85 E8,Controller asks the oven sensor for the temperature
+17.0,S,03 03 02 07 08 C2 72,Oven sensor answers 180.0 C
+30.0,M,02 03 00 00 00 02 C4 38,Controller asks for the voltage again
+18.0,S,02 03 04 43 64 00 00 CC A8,FAULT 1: motor noise flips one bit in the reply (CRC error)
+30.0,M,03 03 00 00,FAULT 2: a loose connector pauses this request halfway (timing error)
+2.9,M,00 01 85 E8,Rest of the broken request (ignored by the analyzer)
+60.0,M,03 03 00 00 00 01 85 E8,Controller asks the oven sensor again
+220.0,S,03 03 02 07 0C C3 B1,FAULT 3: the busy sensor answers after 220 ms (late reply)
+30.0,M,01 03 27 0F 00 01 BE BD,Controller asks the motor drive for a register it does not have
+17.0,S,01 83 02 C0 F1,FAULT 4: motor drive says it cannot do that (exception)
+30.0,M,02 03 00 00 00 02 C4 38,Controller asks the energy meter for the voltage
+18.0,S,05 03 04 43 67 00 00 1B A8,FAULT 5: a new meter with the wrong address 5 answers (unmatched reply)
+30.0,M,02 03 00 00 00 02 C4 38,Controller asks the energy meter again
+18.0,S,02 03 04 43 66 AD 5F,FAULT 6: the reply promises 4 data bytes but has only 2 (malformed)
+30.0,M,04 06 00 01 00 01 19 9F,FAULT 7: the pump is switched off and never answers (timeout)

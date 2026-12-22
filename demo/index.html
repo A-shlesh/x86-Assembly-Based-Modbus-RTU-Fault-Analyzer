@@ -1,979 +1,564 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Modbus RTU Fault Analyzer — 8086 Live Demo</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modbus Fault Analyzer - 8086 project</title>
 <style>
-  :root {
-    --bg: #0f141c;
-    --panel: #161d28;
-    --panel-2: #1d2635;
-    --border: #2b374b;
-    --text: #e6edf5;
-    --muted: #93a4ba;
-    --accent: #38bdf8;
-    --ok: #22c55e;
-    --warn: #f59e0b;
-    --bad: #ef4444;
-    --purple: #a78bfa;
-    --term-bg: #080b10;
-    --term-fg: #d1fae5;
-    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-    --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--sans);
-    line-height: 1.5;
-  }
-  header {
-    border-bottom: 1px solid var(--border);
-    background: linear-gradient(180deg, #151d29 0%, #101620 100%);
-    padding: 16px 24px;
-  }
-  .wrap { max-width: 1220px; margin: 0 auto; }
-  .head-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    align-items: center;
-    justify-content: space-between;
-  }
-  h1 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
-  .sub { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 12px;
-    border-radius: 999px;
-    font-size: 0.82rem;
-    font-family: var(--mono);
-    background: rgba(34, 197, 94, 0.12);
-    border: 1px solid rgba(34, 197, 94, 0.35);
-    color: #86efac;
-  }
-  .tabs {
-    display: flex;
-    gap: 8px;
-    margin-top: 14px;
-    flex-wrap: wrap;
-  }
-  .tab {
-    background: var(--panel);
-    color: var(--muted);
-    border: 1px solid var(--border);
-    padding: 8px 14px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 0.9rem;
-    font-weight: 600;
-  }
-  .tab.active {
-    background: var(--accent);
-    color: #081018;
-    border-color: var(--accent);
-  }
-  main { padding: 20px 24px 40px; }
-  .view { display: none; }
-  .view.active { display: block; }
-  .card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 16px;
-  }
-  .card h2 { margin: 0 0 10px; font-size: 1rem; }
-  .card h3 { margin: 14px 0 8px; font-size: 0.92rem; color: var(--muted); }
-  .grid-2 {
-    display: grid;
-    grid-template-columns: 1.2fr 1fr;
-    gap: 18px;
-    align-items: start;
-  }
-  @media (max-width: 920px) { .grid-2 { grid-template-columns: 1fr; } }
+:root{--ink:#17212b;--soft:#52616e;--line:#d5dde3;--tint:#f3f6f8;--main:#0b5a78;--main-tint:#e3f0f5;
+  --ok:#17693a;--ok-bg:#e2f3e8;--warn:#7d5200;--warn-bg:#fdf0d2;--bad:#a5231b;--bad-bg:#fbe5e3;
+  --mono:Consolas,"Cascadia Mono",Menlo,monospace}
+*{box-sizing:border-box}
+html{font-size:18px}
+body{margin:0;background:#fff;color:var(--ink);font:1rem/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+header{border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:2}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 28px}
+.brand{font-weight:700;font-size:1.1rem;padding:14px 0}
+nav{display:flex;flex-wrap:wrap}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:14px;font:inherit;color:var(--soft);cursor:pointer}
+nav button:hover{color:var(--ink)}
+nav button[aria-current=page]{color:var(--main);border-color:var(--main);font-weight:600}
+main.wrap{padding-top:32px;padding-bottom:56px}
+section[hidden]{display:none}
+h1{font-size:1.85rem;line-height:1.2;margin:0 0 6px;text-wrap:balance}
+h2{font-size:1.2rem;margin:34px 0 10px}
+p{margin:0 0 12px;max-width:75ch}
+.lead{color:var(--soft);font-size:1.05rem;margin-bottom:22px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #6db6d1;outline-offset:2px}
+.btn{font:inherit;padding:8px 15px;border:1px solid #b5c2cb;border-radius:6px;background:#fff;color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--main);color:var(--main)}
+.btn[aria-pressed=true],.btn.primary{background:var(--main);border-color:var(--main);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+code,.hex{font-family:var(--mono)}
+table{border-collapse:collapse;width:100%}
+th{text-align:left;color:var(--soft);font-weight:600;font-size:.86rem;border-bottom:2px solid var(--line);padding:6px 14px 6px 0}
+td{border-bottom:1px solid var(--line);padding:9px 14px 9px 0;vertical-align:top}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 52px}
 
-  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-  button.btn {
-    background: var(--panel-2);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 7px 12px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-    font-family: var(--sans);
-  }
-  button.btn:hover { border-color: var(--accent); }
-  button.btn.selected {
-    background: rgba(56, 189, 248, 0.16);
-    border-color: var(--accent);
-    color: #7dd3fc;
-  }
-  button.btn.primary {
-    background: var(--accent);
-    color: #081018;
-    border-color: var(--accent);
-  }
-  button.btn.real {
-    background: rgba(167, 139, 250, 0.15);
-    border-color: rgba(167, 139, 250, 0.5);
-    color: #ddd6fe;
-  }
-  button.btn.real.selected {
-    background: var(--purple);
-    color: #0d0a1a;
-  }
+/* 8086 page */
+.facts{display:grid;grid-template-columns:repeat(6,1fr);border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+.facts div{padding:14px 14px 12px 0}
+.facts b{display:block;font-size:1.75rem;line-height:1.1;color:var(--main);white-space:nowrap}
+.facts span{font-size:.88rem;color:var(--soft);display:block;margin-top:4px}
+.regs{display:grid;grid-template-columns:repeat(2,1fr);gap:0 52px}
+.regs h3{font-size:.95rem;margin:14px 0 4px;color:var(--soft)}
+.reg{display:grid;grid-template-columns:76px 1fr;gap:16px;align-items:center;padding:5px 0}
+.reg b{font-family:var(--mono);background:var(--main-tint);color:var(--main);text-align:center;border-radius:4px;padding:5px 0}
+.reg.no b{background:var(--tint);color:var(--soft)}
+.reg.no span{color:var(--soft)}
+.sum{font-family:var(--mono);font-size:1.1rem;background:var(--tint);border-radius:6px;padding:12px 16px;margin:0 0 12px;white-space:pre-wrap}
 
-  .terminal {
-    background: var(--term-bg);
-    color: var(--term-fg);
-    font-family: var(--mono);
-    font-size: 0.82rem;
-    line-height: 1.42;
-    padding: 14px;
-    border-radius: 8px;
-    border: 1px solid #1e293b;
-    white-space: pre-wrap;
-    max-height: 360px;
-    overflow-y: auto;
-  }
+/* analyzer */
+.pill{display:inline-block;padding:2px 11px;border-radius:99px;font-weight:600;font-size:.9rem;white-space:nowrap}
+.ok{background:var(--ok-bg);color:var(--ok)}.warn{background:var(--warn-bg);color:var(--warn)}.bad{background:var(--bad-bg);color:var(--bad)}
+.pick{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center;margin-bottom:12px}
+.split{display:grid;grid-template-columns:400px 1fr;gap:44px;align-items:start}
+.split h2{margin-top:14px}
+.fault{display:grid;grid-template-columns:1fr 44px;gap:2px 10px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 10px;cursor:pointer}
+.fault:hover{background:var(--tint)}
+.fault[aria-pressed=true]{background:var(--main-tint)}
+.fault b{font-weight:600}
+.fault small{grid-column:1;color:var(--soft);font-size:.86rem;line-height:1.4}
+.fault .n{grid-column:2;grid-row:1/3;align-self:center;text-align:right;font-size:1.35rem;font-weight:700}
+.fault.zero .n{color:#93a1ac;font-weight:400}
+.frames td:first-child{color:var(--soft);width:38px}
+.frames .hex{font-size:.92rem;overflow-wrap:anywhere}
+.frames small{display:block;color:var(--soft);font-size:.88rem;line-height:1.4}
+.frames td:last-child{padding-right:0;text-align:right}
+.frames tr.dim{display:none}
+pre{font:.88rem/1.45 var(--mono);background:var(--tint);border-radius:6px;padding:14px 16px;margin:10px 0 0;overflow-x:auto}
+details{margin-top:22px}summary{cursor:pointer;color:var(--main);font-weight:600}
 
-  .frames-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: 12px;
-  }
-  .frame-item {
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 12px;
-    font-size: 0.85rem;
-  }
-  .frame-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 6px;
-  }
-  .pill {
-    padding: 2px 9px;
-    border-radius: 999px;
-    font-size: 0.76rem;
-    font-weight: 700;
-    font-family: var(--mono);
-  }
-  .pill.ok { background: rgba(34, 197, 94, 0.18); color: #86efac; }
-  .pill.warn { background: rgba(245, 158, 11, 0.18); color: #fde68a; }
-  .pill.bad { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
-  .hex {
-    font-family: var(--mono);
-    font-size: 0.8rem;
-    color: #bae6fd;
-    word-break: break-word;
-  }
-  .meta { color: var(--muted); font-size: 0.78rem; margin-top: 4px; }
-
-  .control {
-    margin-bottom: 12px;
-    padding: 10px 12px;
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-  }
-  .control label {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.86rem;
-    font-weight: 600;
-    gap: 8px;
-  }
-  .control small { display: block; color: var(--muted); margin-top: 4px; font-size: 0.78rem; }
-  input[type="range"] { width: 100%; margin-top: 8px; accent-color: var(--accent); }
-  select, input[type="text"], textarea {
-    width: 100%;
-    margin-top: 6px;
-    background: #0d131c;
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 8px 10px;
-    font-family: var(--mono);
-    font-size: 0.84rem;
-  }
-
-  .reg-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-    gap: 10px;
-    margin: 12px 0;
-  }
-  .reg-box {
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 12px;
-    font-family: var(--mono);
-  }
-  .reg-box.lit { border-color: var(--warn); background: rgba(245, 158, 11, 0.1); }
-  .reg-name { font-size: 0.75rem; color: var(--muted); }
-  .reg-val { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
-  .reg-bin { font-size: 0.75rem; color: #93c5fd; margin-top: 4px; }
-  .byte-strip { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
-  .byte-chip {
-    font-family: var(--mono);
-    padding: 5px 9px;
-    border-radius: 6px;
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-    font-size: 0.85rem;
-  }
-  .byte-chip.cur { border-color: var(--accent); background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
-  .byte-chip.done { border-color: rgba(34, 197, 94, 0.4); color: #86efac; }
-
-  .summary-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
-  .note-box {
-    margin-top: 12px;
-    padding: 10px 12px;
-    border-radius: 8px;
-    background: rgba(56, 189, 248, 0.08);
-    border: 1px solid rgba(56, 189, 248, 0.28);
-    font-size: 0.84rem;
-    color: #bae6fd;
-  }
+/* break + crc + data */
+input[type=range]{width:100%;accent-color:var(--main)}
+input[type=text],textarea,select{font:1rem var(--mono);width:100%;padding:9px 11px;border:1px solid #b5c2cb;border-radius:6px;color:var(--ink);background:#fff}
+select{width:auto;font-family:inherit}
+textarea{font-size:.84rem;line-height:1.55;white-space:pre;overflow:auto}
+label{font-weight:600}
+.bits{display:grid;grid-template-columns:repeat(16,1fr) 26px 1fr;gap:4px;margin:12px 0 4px;max-width:900px}
+.bits i{font:700 1.2rem var(--mono);text-align:center;padding:10px 0;background:var(--tint);border-radius:4px}
+.bits i.one{background:var(--main);color:#fff}
+.bits em{align-self:center;text-align:center;color:var(--soft);font-style:normal}
+.bits i.cf{outline:2px solid var(--main);outline-offset:-2px}
+.vals{display:flex;flex-wrap:wrap;gap:8px 44px;margin:16px 0}
+.vals div{color:var(--soft);font-size:.9rem}.vals b{display:block;font:700 1.35rem var(--mono);color:var(--ink)}
+.bytes{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.bytes span{font-family:var(--mono);padding:4px 10px;border-radius:4px;background:var(--tint)}
+.bytes .done{color:#93a1ac}.bytes .cur{background:var(--main);color:#fff}
+.say{font-size:1.1rem;min-height:3.2em;margin-top:14px}
+.err{color:var(--bad);font-weight:600}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:.86rem;padding:14px 0 26px}
+@media(max-width:980px){.two,.split,.regs{grid-template-columns:1fr;gap:0}.facts{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){html{font-size:16px}header{position:static}.wrap{padding:0 16px}.facts{grid-template-columns:repeat(2,1fr)}.bits{gap:2px}.bits i{font-size:.8rem;padding:6px 0}nav button{padding:8px 10px}.brand{padding-bottom:0}}
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <div class="head-row">
-      <div>
-        <h1>Modbus RTU Communication Fault Analyzer (8086 Live Demo)</h1>
-        <p class="sub">RVCE ADLD &amp; CO Lab (CS234AI) &mdash; Self-contained browser demo matching <code>src/modbus.asm</code> &amp; <code>tools/reference.py</code></p>
-      </div>
-      <div class="badge" id="selftest-badge">CRC16 self-test (01 03 00 00 00 0A &rarr; C5 CD): PASS</div>
-    </div>
-    <div class="tabs">
-      <button class="tab active" data-tab="analyzer">1. Fault Analyzer &amp; Fault Injector</button>
-      <button class="tab" data-tab="crc">2. 8086 CRC16 Single-Stepper</button>
-      <button class="tab" data-tab="custom">3. Upload / Paste Real Capture</button>
-    </div>
-  </div>
-</header>
+<header><div class="wrap top">
+  <div class="brand">Modbus Fault Analyzer</div>
+  <nav aria-label="Pages">
+    <button data-page="cpu">8086 processor</button>
+    <button data-page="faults">Fault analyzer</button>
+    <button data-page="break">Break a message</button>
+    <button data-page="crc">CRC steps</button>
+    <button data-page="data">Edit the data</button>
+  </nav>
+</div></header>
 
 <main class="wrap">
-  <!-- TAB 1: ANALYZER + FAULT INJECTOR -->
-  <section id="tab-analyzer" class="view active">
-    <div class="card" style="margin-bottom: 16px;">
-      <h2>Select a Built-in Test Case or Real-World Industrial Trace</h2>
-      <div class="btn-row" id="preset-buttons"></div>
-      <div id="preset-desc" class="meta"></div>
+
+<section id="page-cpu">
+  <h1>Intel 8086: the processor our program runs on</h1>
+  <p class="lead">A 16-bit processor from 1978, and the first of the x86 family.</p>
+  <div class="facts">
+    <div><b>14</b><span>registers, 16 bits each</span></div>
+    <div><b>20</b><span>address lines, so 1 MB of memory</span></div>
+    <div><b>16</b><span>data lines, so 2 bytes at a time</span></div>
+    <div><b>9</b><span>flags: 6 status, 3 control</span></div>
+    <div><b>6 bytes</b><span>instruction queue</span></div>
+    <div><b>40</b><span>pins on the chip</span></div>
+  </div>
+
+  <h2>The 14 registers and what we use them for</h2>
+  <div class="regs" id="regs"></div>
+
+  <div class="two">
+    <div>
+      <h2>How it makes a 20-bit address</h2>
+      <p class="sum">address = segment × 10h + offset
+1000h × 10h + 0020h = 10020h</p>
+      <p>Registers are only 16 bits, so it joins two of them. The lower 16 address lines share pins with the data (AD0 to AD15). A16 to A19 have their own pins.</p>
     </div>
-
-    <div class="grid-2">
-      <div class="card">
-        <h2>8086 DOS Program Output &amp; Frame Breakdown</h2>
-        <div class="terminal" id="dos-console"></div>
-        <div class="summary-pills" id="summary-pills"></div>
-        <h3>Decoded Frames (Click-free Inspection)</h3>
-        <div class="frames-list" id="frames-list"></div>
-      </div>
-
-      <div class="card">
-        <h2>Try Breaking a Packet Yourself (Live Fault Injector)</h2>
-        <p class="meta" style="margin-bottom:12px;">Modify the Modbus RTU parameters below and immediately watch how the 8086 analyzer classifies the fault.</p>
-
-        <div class="control">
-          <label>Function Code
-            <select id="inj-func" style="width:auto;margin-top:0;">
-              <option value="03">03h - Read Holding Registers</option>
-              <option value="06">06h - Write Single Register</option>
-            </select>
-          </label>
-        </div>
-
-        <div class="control">
-          <label>Reply Response Gap
-            <span id="inj-gap-label" style="font-family:var(--mono);color:var(--accent);">30 ticks (17.2 ms)</span>
-          </label>
-          <input type="range" id="inj-gap" min="10" max="2000" value="30" />
-          <small>0&ndash;175 ticks = OK &bull; 176&ndash;1745 ticks = Late reply &bull; &gt;1745 ticks = Timeout</small>
-        </div>
-
-        <div class="control">
-          <label><span><input type="checkbox" id="inj-bitflip" /> Flip 1 data bit (simulate RS-485 EMI noise)</span></label>
-          <small>Alters a register byte without updating CRC-16 &rarr; triggers <b>CRC error</b></small>
-        </div>
-
-        <div class="control">
-          <label><span><input type="checkbox" id="inj-badgap" /> Insert 5-tick gap inside request</span></label>
-          <small>4&ndash;6 tick inter-byte gap violates Modbus 1.5-char timing &rarr; <b>timing error</b> + request timeout</small>
-        </div>
-
-        <div class="control">
-          <label><span><input type="checkbox" id="inj-wrong-slave" /> Reply from Slave 02 instead of 01</span></label>
-          <small>Valid CRC, wrong device ID &rarr; triggers <b>unmatched reply</b></small>
-        </div>
-
-        <div class="control">
-          <label><span><input type="checkbox" id="inj-exc" /> Slave returns Exception 83h / 86h (code 02)</span></label>
-          <small>Bit 7 set in function byte &rarr; triggers <b>exception</b></small>
-        </div>
-
-        <div class="control">
-          <label><span><input type="checkbox" id="inj-malformed" /> Corrupt length / byte count</span></label>
-          <small>03 reply claims byte count = 4 but sends 2 data bytes &rarr; triggers <b>malformed</b></small>
-        </div>
-
-        <div class="control">
-          <label><span><input type="checkbox" id="inj-noreply" /> Drop slave reply (device offline)</span></label>
-          <small>Pending request never gets a reply &rarr; triggers <b>timeout</b></small>
-        </div>
-
-        <button class="btn primary" id="btn-run-injected" style="width:100%;">Run Analyzer on Custom Fault Scenario</button>
-      </div>
+    <div>
+      <h2>Two halves that work together</h2>
+      <table>
+        <tr><td><b>BIU</b></td><td>Fetches instructions and talks to memory. Has the segment registers, IP and the queue.</td></tr>
+        <tr><td><b>EU</b></td><td>Runs the instructions. Has the ALU, general registers and flags.</td></tr>
+      </table>
     </div>
-  </section>
+  </div>
 
-  <!-- TAB 2: 8086 CRC16 SINGLE-STEPPER -->
-  <section id="tab-crc" class="view">
-    <div class="card">
-      <h2>8086 <code>CRC16</code> Register &amp; Flag Single-Stepper (Live EMU8086 Simulation)</h2>
-      <p class="meta">Simulates <code>CRC16 PROC</code> from <code>src/modbus.asm</code>: start <code>AX = FFFFh</code>, XOR each byte into <code>AL</code>, shift right 8 times (<code>SHR AX, 1</code>), and XOR with <code>A001h</code> whenever Carry Flag <code>CF = 1</code>.</p>
+  <h2>Instructions we use</h2>
+  <div class="scroll"><table>
+    <tr><th style="width:36%">Instruction</th><th>What it does in our program</th></tr>
+    <tr><td><code>SHR</code> and <code>XOR</code></td><td>Calculate the CRC, one bit at a time</td></tr>
+    <tr><td><code>CMP</code> with <code>JB</code>, <code>JE</code>, <code>JA</code></td><td>Compare gaps, lengths and CRC values, then decide</td></tr>
+    <tr><td><code>TEST</code> and <code>AND</code></td><td>Check and remove the top bit of an exception reply</td></tr>
+    <tr><td><code>CALL</code>, <code>RET</code>, <code>PUSH</code>, <code>POP</code></td><td>Run procedures and keep register values safe on the stack</td></tr>
+    <tr><td><code>LOOP</code></td><td>Repeat CX times, once for each byte</td></tr>
+    <tr><td><code>DIV</code></td><td>Turn a number into decimal digits for the screen</td></tr>
+    <tr><td><code>INT 21h</code> and <code>INT 10h</code></td><td>DOS services for keys, text and files; screen service for colours</td></tr>
+  </table></div>
+</section>
 
-      <div class="grid-2" style="margin-top:12px;">
-        <div>
-          <div class="control">
-            <label>Input Frame Bytes (Hex, space-separated)</label>
-            <input type="text" id="crc-input" value="01 03 00 00 00 0A" />
-            <small>Default is the startup self-test: <code>01 03 00 00 00 0A</code> &rarr; expected CRC word <code>CDC5h</code> (bytes <code>C5 CD</code>).</small>
-          </div>
-          <div class="btn-row">
-            <button class="btn primary" id="crc-step-bit">Step 1 Bit (SHR)</button>
-            <button class="btn" id="crc-step-byte">Step 1 Byte</button>
-            <button class="btn" id="crc-run">Auto-Run</button>
-            <button class="btn" id="crc-reset">Reset</button>
-          </div>
-          <div class="byte-strip" id="crc-bytes"></div>
-          <div class="note-box" id="crc-explain">Click <b>Step 1 Bit</b> or <b>Step 1 Byte</b> to watch AX, BL, CX, SI, and CF update.</div>
-        </div>
-
-        <div>
-          <div class="reg-grid">
-            <div class="reg-box" id="box-ax">
-              <div class="reg-name">AX (16-bit CRC Shift Register)</div>
-              <div class="reg-val" id="val-ax">FFFFh</div>
-              <div class="reg-bin" id="bin-ax">11111111 11111111</div>
-            </div>
-            <div class="reg-box" id="box-cf">
-              <div class="reg-name">CF (Carry Flag / Shifted Bit)</div>
-              <div class="reg-val" id="val-cf">0</div>
-              <div class="reg-bin" id="desc-cf">XOR A001h if CF = 1</div>
-            </div>
-            <div class="reg-box">
-              <div class="reg-name">BL (Bit Counter 8..1)</div>
-              <div class="reg-val" id="val-bl">0</div>
-              <div class="reg-bin">8 bits per byte</div>
-            </div>
-            <div class="reg-box">
-              <div class="reg-name">CX (Bytes Left) / SI (Index)</div>
-              <div class="reg-val" id="val-cxsi">6 / 0</div>
-              <div class="reg-bin" id="val-crc-bytes">Low/High: -- --</div>
-            </div>
-          </div>
-          <div class="terminal" id="crc-log" style="max-height:210px;"></div>
-        </div>
-      </div>
+<section id="page-faults" hidden>
+  <h1>Fault analyzer</h1>
+  <p class="lead" id="traceAbout"></p>
+  <div class="pick">
+    <button class="btn" id="factoryBtn">Factory line</button>
+    <div class="row" id="testBtns" role="group" aria-label="Single tests"></div>
+  </div>
+  <div class="split">
+    <div><h2>Faults we detect</h2><div id="faultList"></div></div>
+    <div>
+      <h2 id="frameTitle"></h2>
+      <table class="frames"><tbody id="frames"></tbody></table>
+      <details><summary>Show what the 8086 program prints</summary><pre id="dos"></pre></details>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- TAB 3: CUSTOM CSV / TRACE.BIN UPLOADER -->
-  <section id="tab-custom" class="view">
-    <div class="grid-2">
-      <div class="card">
-        <h2>Upload <code>TRACE.BIN</code> or Paste Real Serial CSV</h2>
-        <p class="meta">Works 100% offline in your browser. Upload a binary <code>TRACE.BIN</code> created by <code>tools/import_trace.py</code>, upload a <code>.csv</code>, or edit the CSV below.</p>
-
-        <div class="control" style="margin-top:10px;">
-          <label>Upload <code>TRACE.BIN</code> or <code>.csv</code> file</label>
-          <input type="file" id="file-upload" accept=".bin,.csv,.txt" style="margin-top:8px;" />
-        </div>
-
-        <div class="control">
-          <label>Or edit CSV capture (<code>gap_ms,dir,hex_bytes</code>)</label>
-          <textarea id="csv-text" rows="10"></textarea>
-        </div>
-
-        <div class="btn-row">
-          <button class="btn primary" id="btn-analyze-csv">Analyze CSV Now</button>
-          <button class="btn" id="btn-download-bin">Download as TRACE.BIN</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Custom Capture Analysis Result</h2>
-        <div class="terminal" id="custom-console">Click "Analyze CSV Now" or upload a file to see the report.</div>
-        <div class="frames-list" id="custom-frames"></div>
-      </div>
+<section id="page-break" hidden>
+  <h1>Break a message</h1>
+  <p class="lead">Choose what goes wrong. If you pick several, only the most important fault is reported.</p>
+  <div class="two">
+    <div>
+      <p class="row"><label for="fn">Message type</label>
+        <select id="fn"><option value="3">03: read registers</option><option value="6">06: write one register</option></select></p>
+      <div class="row" id="breakBtns" role="group" aria-label="What goes wrong"></div>
+      <h2><label for="gap">Reply time: <span id="gapText"></span></label></h2>
+      <input type="range" id="gap" min="10" max="2000" value="30">
+      <p>Up to 175 ticks is on time, up to 1745 is late, and more is a timeout. One tick is 0.573 ms.</p>
     </div>
-  </section>
+    <div>
+      <h2 style="margin-top:0">Result</h2>
+      <table class="frames"><tbody id="breakFrames"></tbody></table>
+    </div>
+  </div>
+</section>
+
+<section id="page-crc" hidden>
+  <h1>How the CRC is calculated</h1>
+  <p class="lead">AX shifts right one bit at a time. If a 1 falls into the carry flag, AX is XORed with A001h.</p>
+  <p><label for="crcIn">Message bytes (hex, without the CRC)</label>
+    <input type="text" id="crcIn" value="01 03 00 00 00 0A" spellcheck="false"></p>
+  <div class="row">
+    <button class="btn primary" id="crcBit">Next step</button>
+    <button class="btn" id="crcByte">Next byte</button>
+    <button class="btn" id="crcRun">Play</button>
+    <button class="btn" id="crcReset">Start again</button>
+  </div>
+  <div class="bytes" id="crcBytes"></div>
+  <div class="bits" id="crcBits" aria-hidden="true"></div>
+  <div class="vals">
+    <div>AX (the CRC)<b id="vAX"></b></div>
+    <div>Carry flag<b id="vCF"></b></div>
+    <div>BL (bits left)<b id="vBL"></b></div>
+    <div>CX (bytes left)<b id="vCX"></b></div>
+  </div>
+  <p class="say" id="crcSay" aria-live="polite"></p>
+</section>
+
+<section id="page-data" hidden>
+  <h1>Edit the data</h1>
+  <p class="lead">Change any byte or gap, check it here, then load the same file in the 8086 program with key F.</p>
+  <textarea id="csv" rows="15" spellcheck="false" aria-label="Message data as CSV"></textarea>
+  <div class="row" style="margin-top:12px">
+    <button class="btn primary" id="csvRun">Check the data</button>
+    <button class="btn" id="csvSave">Download TRACE.BIN</button>
+    <button class="btn" id="csvReset">Undo all changes</button>
+    <label for="file" style="margin-left:14px">Open a file</label>
+    <input type="file" id="file" accept=".csv,.txt,.bin">
+  </div>
+  <p id="csvMsg" class="err" role="alert" style="margin-top:12px"></p>
+  <h2 id="csvTitle"></h2>
+  <table class="frames"><tbody id="csvFrames"></tbody></table>
+</section>
 </main>
 
-<script>
-// ---- Exact port of tools/reference.py & src/modbus.asm rules ----
-const LATE_TICKS = 175;
-const TIMEOUT_TICKS = 1745;
-const MASTER = 0, SLAVE = 1, END = 0xFF;
-const TICK_MS = 0.573;
+<footer><div class="wrap">This page follows the same rules as our 8086 program. The project itself is <code>src/modbus.asm</code>.</div></footer>
 
-const CLASS_TEXT = [
-  "OK", "timing error", "malformed", "CRC error",
-  "timeout", "exception", "unmatched reply", "late reply"
-];
-const TOTAL_TEXT = [
-  "OK              : ", "Timing error    : ", "Malformed       : ",
-  "CRC error       : ", "Timeout         : ", "Exception       : ",
-  "Unmatched reply : ", "Late reply      : "
-];
+<script>
+// ---- Rules: the same as src/modbus.asm and tools/reference.py ----
+const LATE_TICKS = 175, TIMEOUT_TICKS = 1745, TICK_MS = 0.573, MAX_RECORDS = 1023;
+const MASTER = 0, SLAVE = 1, END = 0xFF;
+const CLASS_TEXT = ["OK", "timing error", "malformed", "CRC error", "timeout", "exception", "unmatched reply", "late reply"];
+const TOTAL_TEXT = ["OK              : ", "Timing error    : ", "Malformed       : ", "CRC error       : ",
+  "Timeout         : ", "Exception       : ", "Unmatched reply : ", "Late reply      : "];
+const hx = (v, n = 2) => v.toString(16).toUpperCase().padStart(n, "0");
 
 function crc16(bytes) {
   let crc = 0xFFFF;
   for (const b of bytes) {
-    crc ^= (b & 0xFF);
-    for (let i = 0; i < 8; i++) {
-      if (crc & 1) crc = ((crc >>> 1) ^ 0xA001) & 0xFFFF;
-      else crc = (crc >>> 1) & 0xFFFF;
-    }
+    crc ^= b;
+    for (let i = 0; i < 8; i++) crc = crc & 1 ? (crc >>> 1) ^ 0xA001 : crc >>> 1;
   }
   return crc;
 }
-
-function withCrc(body) {
-  const c = crc16(body);
-  return [...body, c & 0xFF, (c >> 8) & 0xFF];
-}
+const withCrc = body => { const c = crc16(body); return [...body, c & 0xFF, c >> 8]; };
 
 function expectedLen(dir, buf) {
-  const func = buf[1];
-  if (func & 0x80) {
-    return (dir === SLAVE && ((func & 0x7F) === 3 || (func & 0x7F) === 6)) ? 5 : null;
-  }
-  if (func === 3) return dir === MASTER ? 8 : 5 + buf[2];
-  if (func === 6) return 8;
-  return null;
+  const f = buf[1];
+  if (f & 0x80) return dir === SLAVE && [3, 6].includes(f & 0x7F) ? 5 : null;
+  if (f === 3) return dir === MASTER ? 8 : 5 + buf[2];
+  return f === 6 ? 8 : null;
 }
 
+// trace = [[direction, byte, gap, note?], ...]
 function analyzeTrace(trace) {
-  const lines = [];
-  const counts = new Array(8).fill(0);
-  const details = [];
-  let pending = null;
-  let frameNo = 0;
+  const frames = [], counts = new Array(8).fill(0);
+  let pending = null, no = 0;
+  const report = (f, cls, why) => { counts[cls]++; frames.push({ ...f, cls, why }); };
 
-  function report(no, dir, cls, buf, firstGap, note) {
-    counts[cls] += 1;
-    lines.push({ no, dir, cls });
-    details.push({ no, dir, cls, buf: [...buf], firstGap, note });
-  }
-
-  function close(buf, dir, firstGap, badGap) {
-    frameNo += 1;
-    const n = buf.length;
-    let malformed = n < 4 || n > 256;
-    let crcBad = false;
-    let note = "";
-    if (!malformed) {
-      const stored = buf.slice(0, 256);
-      const got = stored[stored.length - 2] | (stored[stored.length - 1] << 8);
-      const calc = crc16(stored.slice(0, -2));
-      crcBad = calc !== got;
-      if (expectedLen(dir, stored) !== n) {
-        malformed = true;
-        note = `Length ${n} does not match function ${stored[1].toString(16).padStart(2,"0").toUpperCase()}h rules`;
-      } else if (crcBad) {
-        note = `CRC mismatch: computed ${calc.toString(16).padStart(4,"0").toUpperCase()}h, got ${got.toString(16).padStart(4,"0").toUpperCase()}h`;
-      }
-    } else {
-      note = `Frame length ${n} outside valid 4..256 byte range`;
-    }
-
-    let timeout = false, late = false;
-    if (dir === SLAVE) {
-      if (firstGap > TIMEOUT_TICKS) {
-        timeout = true;
-        note = `Reply gap ${firstGap} ticks (> ${TIMEOUT_TICKS})`;
-      } else if (firstGap > LATE_TICKS) {
-        late = true;
-        note = `Reply gap ${firstGap} ticks (> ${LATE_TICKS})`;
-      }
-    }
-
-    let unmatched = false;
-    if (dir === MASTER) {
-      if (pending) {
-        report(pending.no, MASTER, 4, pending.buf, pending.firstGap, "No reply received before next master frame");
-      }
-    } else {
-      if (!pending) {
-        unmatched = true;
-        note = "Slave reply received with no pending master request";
-      } else {
-        if (n < 2 || buf[0] !== pending.addr || (buf[1] & 0x7F) !== pending.func) {
-          unmatched = true;
-          note = `Expected slave ${pending.addr} func ${pending.func.toString(16).padStart(2,"0")}h, got slave ${buf[0]} func ${(buf[1]&0x7F).toString(16).padStart(2,"0")}h`;
-        }
-        report(pending.no, MASTER, 0, pending.buf, pending.firstGap, "Answered by slave frame " + frameNo);
-      }
+  function close(cur, badGap) {
+    const { buf, dir, gap } = cur, n = buf.length, f = { ...cur, no: ++no };
+    const sizeBad = n < 4 || n > 256;
+    const want = sizeBad ? null : expectedLen(dir, buf);
+    const malformed = sizeBad || want !== n;
+    const calc = sizeBad ? 0 : crc16(buf.slice(0, -2)), got = buf[n - 2] | buf[n - 1] << 8;
+    const crcBad = !sizeBad && calc !== got;
+    const timeout = dir === SLAVE && gap > TIMEOUT_TICKS;
+    const late = dir === SLAVE && gap > LATE_TICKS && !timeout;
+    let unmatched = false, asked = pending;
+    if (dir === MASTER) { if (pending) report(pending, 4, "No reply came before the next request"); }
+    else {
+      unmatched = !pending || n < 2 || buf[0] !== pending.buf[0] || (buf[1] & 0x7F) !== pending.buf[1];
+      if (pending) report(pending, 0, "Answered by message " + no);
     }
     pending = null;
-
-    const exception = dir === SLAVE && n >= 2 && Boolean(buf[1] & 0x80);
-    if (badGap) note = "4-6 tick bad gap detected inside frame (FRAME_PARSER FSM entered ignore mode)";
-    else if (exception && !malformed && !crcBad) note = `Slave exception reply (code ${buf[2] !== undefined ? buf[2].toString(16).padStart(2,"0").toUpperCase() : "?"}h)`;
-
-    const flags = [
-      [1, badGap], [2, malformed], [3, crcBad], [4, timeout],
-      [5, exception], [6, unmatched], [7, late]
-    ];
-    let cls = 0;
-    for (const [c, flag] of flags) {
-      if (flag) { cls = c; break; }
-    }
-
-    if (dir === MASTER && cls === 0) {
-      pending = { no: frameNo, addr: buf[0], func: buf[1], buf: [...buf], firstGap };
-    } else {
-      report(frameNo, dir, cls, buf, firstGap, note || "Valid frame");
-    }
+    const exception = dir === SLAVE && n >= 2 && (buf[1] & 0x80) !== 0;
+    const cls = [false, badGap, malformed, crcBad, timeout, exception, unmatched, late].indexOf(true);
+    const why = {
+      1: "A pause of 4 to 6 ticks cut this message in the middle",
+      2: sizeBad ? `Length is ${n} bytes, but it must be 4 to 256` : want === null
+        ? `Function ${hx(buf[1])}h is not supported` : `Length is ${n} bytes, but it should be ${want}`,
+      3: `Our CRC is ${hx(calc & 0xFF)} ${hx(calc >> 8)}, but the message says ${hx(got & 0xFF)} ${hx(got >> 8)}`,
+      4: `The reply took ${gap} ticks, more than ${TIMEOUT_TICKS}`,
+      5: `The device refused, with error code ${hx(buf[2] ?? 0)}`,
+      6: asked ? `Asked device ${asked.buf[0]} for function ${hx(asked.buf[1])}h, but device ${buf[0]} sent ${hx(buf[1] & 0x7F)}h` : "No request was waiting for this reply",
+      7: `The reply took ${gap} ticks, more than ${LATE_TICKS}`
+    };
+    if (cls > 0) report(f, cls, why[cls]);
+    else if (dir === MASTER) pending = f;
+    else report(f, 0, "Correct reply");
   }
 
-  let buf = [], dir = null, firstGap = 0, ignoring = false;
-  for (const [d, b, gap] of trace) {
-    if (ignoring) {
-      if (gap >= 7) {
-        ignoring = false;
-        buf = [b]; dir = d; firstGap = gap;
-      }
-      continue;
-    }
-    if (buf.length === 0) {
-      buf = [b]; dir = d; firstGap = gap;
-    } else if (gap <= 3) {
-      buf.push(b);
-    } else if (gap <= 6) {
-      close(buf, dir, firstGap, true);
-      buf = []; ignoring = true;
-    } else {
-      close(buf, dir, firstGap, false);
-      buf = [b]; dir = d; firstGap = gap;
-    }
+  let cur = null, ignoring = false;
+  for (const [dir, b, gap, note] of trace) {
+    const start = () => { cur = { buf: [b], dir, gap, note }; };
+    if (ignoring) { if (gap >= 7) { ignoring = false; start(); } continue; }
+    if (!cur) start();
+    else if (gap <= 3) cur.buf.push(b);
+    else if (gap <= 6) { close(cur, true); cur = null; ignoring = true; }
+    else { close(cur, false); start(); }
   }
-  if (buf.length > 0) close(buf, dir, firstGap, false);
-  if (pending) report(pending.no, MASTER, 4, pending.buf, pending.firstGap, "Trace ended with no slave reply");
-
-  details.sort((a, b) => a.no - b.no);
-  return { lines, counts, details };
+  if (cur) close(cur, false);
+  if (pending) report(pending, 4, "The recording ended and no reply came");
+  return { frames, counts };
 }
-
-function makeFrame(dir, bytes, firstGap, gap = 0) {
-  return bytes.map((b, i) => [dir, b, i === 0 ? firstGap : gap]);
-}
-
-// Built-in T1..T8 matching tools/reference.py exactly
-const REQ03 = withCrc([0x01, 0x03, 0x00, 0x00, 0x00, 0x02]);
-const REP03 = withCrc([0x01, 0x03, 0x04, 0x00, 0x0A, 0x00, 0x14]);
-const REQ06 = withCrc([0x01, 0x06, 0x00, 0x01, 0x00, 0x64]);
-const REP06 = withCrc([0x01, 0x06, 0x00, 0x01, 0x00, 0x64]);
-const REP03_FLIP = [...REP03]; REP03_FLIP[4] ^= 0x01;
-const EXC83 = withCrc([0x01, 0x83, 0x02]);
-const REP03_WRONG_SLAVE = withCrc([0x02, 0x03, 0x04, 0x00, 0x0A, 0x00, 0x14]);
-const REP03_BAD_COUNT = withCrc([0x01, 0x03, 0x04, 0x00, 0x0A, 0x00]);
-
-const badT3 = makeFrame(MASTER, REQ03, 20);
-badT3[4] = [MASTER, badT3[4][1], 5];
-
-const REAL_CSV = `# Real-world RS-485 industrial Modbus RTU capture (9600 baud 8E1, 1 tick = 0.573 ms)
-gap_ms,dir,hex_bytes,note
-15.0,M,01 03 00 00 00 02 C4 0B,PLC polls Energy Meter (Slave 1) for Voltage (2 regs)
-18.0,S,01 03 04 43 66 00 00 0F A8,Energy Meter replies 230.0 V (IEEE-754 43660000h) -> OK
-30.0,M,02 06 20 01 13 88 DE AF,PLC commands VFD Drive (Slave 2) to 50.00 Hz (1388h)
-16.0,S,02 06 20 01 13 88 DE AF,VFD Drive echoes write command -> OK
-30.0,M,01 03 00 06 00 02 24 0A,PLC polls Energy Meter (Slave 1) for Current (2 regs)
-18.0,S,01 03 04 41 88 00 00 6F D9,EMI noise flips 40h->41h in payload (CRC left 6F D9) -> CRC error
-30.0,M,02 03 27 0F 00 01 BE 8E,PLC reads invalid register 270Fh from VFD Drive (Slave 2)
-17.0,S,02 83 02 30 F1,VFD Drive returns Exception 83h (Illegal Data Address 02) -> exception
-30.0,M,03 03 00 00 00 01 85 E8,PLC polls Temp Sensor (Slave 3) for temperature
-220.0,S,03 03 02 00 FE 40 04,Temp Sensor replies 25.4 C (00FEh) after 220 ms (>100 ms) -> late reply
-30.0,M,04 03 00 00 00 02 C4 5E,PLC polls Offline Meter (Slave 4) with no reply -> timeout`;
 
 function parseCsvText(txt) {
-  const lines = txt.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith("#"));
-  if (!lines.length) return [];
-  const headers = lines[0].split(",").map(h => h.trim().toLowerCase());
-  const iGap = headers.indexOf("gap_ms");
-  const iDir = headers.indexOf("dir");
-  const iHex = headers.indexOf("hex_bytes");
-  if (iGap < 0 || iDir < 0 || iHex < 0) throw new Error("CSV must have header: gap_ms,dir,hex_bytes");
-  // optional comment line "# baud: 19200"; without it 9600 is assumed
-  const m = /^#\s*baud:\s*(\d+)/m.exec(txt);
-  const baud = m ? Number(m[1]) : 9600;
-  const recs = [];
-  recs.tickMs = baud === 9600 ? TICK_MS : 11 / baud * 1000 / 2;
-  for (let i = 1; i < lines.length; i++) {
-    const cols = lines[i].split(",");
-    const gapTicks = Math.max(0, Math.min(65535, Math.round(parseFloat(cols[iGap]) / recs.tickMs)));
-    const dStr = cols[iDir].trim().toUpperCase();
-    const dir = (dStr === "0" || dStr === "M" || dStr === "MASTER") ? MASTER : SLAVE;
-    const hexTokens = cols[iHex].trim().split(/\s+/).filter(Boolean);
-    hexTokens.forEach((tok, idx) => {
-      const b = parseInt(tok, 16);
-      if (Number.isNaN(b) || b < 0 || b > 255) throw new Error(`Invalid hex byte "${tok}" on line ${i + 1}`);
-      recs.push([dir, b, idx === 0 ? gapTicks : 0]);
+  const baud = Number((/^#\s*baud:\s*(\d+)/m.exec(txt) || [0, 9600])[1]);
+  const names = {};
+  for (const part of ((/^#\s*devices:(.*)$/m.exec(txt) || [0, ""])[1]).split(";")) {
+    const m = /^\s*(\d+)\s*=\s*(.+?)\s*$/.exec(part); if (m) names[m[1]] = m[2];
+  }
+  const rows = txt.split(/\r?\n/).map((l, i) => [l.trim(), i + 1]).filter(([l]) => l && !l.startsWith("#"));
+  const recs = []; recs.tickMs = baud === 9600 ? TICK_MS : 11 / baud * 1000 / 2; recs.names = names;
+  const head = rows.length ? rows[0][0].split(",").map(h => h.trim().toLowerCase()) : [];
+  const [iGap, iDir, iHex, iNote] = ["gap_ms", "dir", "hex_bytes", "note"].map(h => head.indexOf(h));
+  if (iGap < 0 || iDir < 0 || iHex < 0) throw new Error("The first row must be: gap_ms,dir,hex_bytes,note");
+  for (const [line, ln] of rows.slice(1)) {
+    const c = line.split(","), ms = Number(c[iGap]), d = (c[iDir] || "").trim().toUpperCase();
+    if (!c[iGap].trim() || !Number.isFinite(ms)) throw new Error(`Line ${ln}: "${c[iGap]}" is not a time in ms`);
+    const dir = ["0", "M", "MASTER", "TX"].includes(d) ? MASTER : ["1", "S", "SLAVE", "RX"].includes(d) ? SLAVE : null;
+    if (dir === null) throw new Error(`Line ${ln}: direction must be M or S`);
+    const gap = Math.max(0, Math.min(65535, Math.round(ms / recs.tickMs)));
+    (c[iHex] || "").trim().split(/\s+/).filter(Boolean).forEach((t, i) => {
+      if (!/^[0-9a-f]{1,2}$/i.test(t)) throw new Error(`Line ${ln}: "${t}" is not a hex byte`);
+      recs.push([dir, parseInt(t, 16), i ? 0 : gap, i || iNote < 0 ? "" : (c[iNote] || "").trim()]);
     });
   }
   return recs;
 }
 
-const PRESETS = [
-  { id: "T1", label: "T1: Normal 03 & 06", desc: "Normal 03 read + reply and 06 write + echo reply. All 4 frames OK.", trace: [...makeFrame(MASTER, REQ03, 20), ...makeFrame(SLAVE, REP03, 30), ...makeFrame(MASTER, REQ06, 60), ...makeFrame(SLAVE, REP06, 25)] },
-  { id: "T2", label: "T2: CRC Error", desc: "One data bit flipped in the 03 reply without updating CRC.", trace: [...makeFrame(MASTER, REQ03, 20), ...makeFrame(SLAVE, REP03_FLIP, 30)] },
-  { id: "T3", label: "T3: Timing Error", desc: "5-tick bad gap inside request -> discarded; master repeats request and gets valid reply.", trace: [...badT3, ...makeFrame(MASTER, REQ03, 40), ...makeFrame(SLAVE, REP03, 30)] },
-  { id: "T4", label: "T4: Timeout", desc: "Missing reply, reply after 1800 ticks (>1745), and final request with no reply.", trace: [...makeFrame(MASTER, REQ03, 20), ...makeFrame(MASTER, REQ03, 2000), ...makeFrame(SLAVE, REP03, 1800), ...makeFrame(MASTER, REQ06, 50)] },
-  { id: "T5", label: "T5: Exception", desc: "Slave answers with 83h exception reply (Illegal Data Address 02).", trace: [...makeFrame(MASTER, REQ03, 20), ...makeFrame(SLAVE, EXC83, 30)] },
-  { id: "T6", label: "T6: Unmatched", desc: "Reply comes from Slave 02 instead of Slave 01.", trace: [...makeFrame(MASTER, REQ03, 20), ...makeFrame(SLAVE, REP03_WRONG_SLAVE, 30)] },
-  { id: "T7", label: "T7: Malformed", desc: "03 reply byte count says 4 bytes, but packet only has 2 data bytes.", trace: [...makeFrame(MASTER, REQ03, 20), ...makeFrame(SLAVE, REP03_BAD_COUNT, 30)] },
-  { id: "T8", label: "T8: Late Reply", desc: "Valid reply arrives 300 ticks (~172 ms) after request (>175 ticks).", trace: [...makeFrame(MASTER, REQ03, 20), ...makeFrame(SLAVE, REP03, 300)] },
-  { id: "F", label: "F: Real Industrial Trace (11 frames)", desc: "Real PLC polling Energy Meter (230.0 V / 4.25 A EMI glitch), VFD (50.00 Hz / invalid reg), Temp Sensor (220 ms late), and Offline Meter (timeout).", trace: parseCsvText(REAL_CSV), isReal: true },
-  { id: "A", label: "A: Run All (T1-T8)", desc: "Runs all 8 built-in test cases in sequence, just like pressing 'A' in modbus.exe." }
+// ---- Data: T1-T8 as in the 8086 program, and tests/factory_sample.csv ----
+const fr = (dir, bytes, first) => bytes.map((b, i) => [dir, b, i ? 0 : first]);
+const REQ03 = withCrc([1, 3, 0, 0, 0, 2]), REP03 = withCrc([1, 3, 4, 0, 0x0A, 0, 0x14]), REQ06 = withCrc([1, 6, 0, 1, 0, 0x64]);
+const FLIP = [...REP03]; FLIP[4] ^= 1;
+const CUT = fr(MASTER, REQ03, 20); CUT[4][2] = 5;
+const ask = fr(MASTER, REQ03, 20);
+const TESTS = [
+  ["T1", "normal 03 and 06 request + reply", [...ask, ...fr(SLAVE, REP03, 30), ...fr(MASTER, REQ06, 60), ...fr(SLAVE, REQ06, 25)]],
+  ["T2", "one data bit flipped in the reply", [...ask, ...fr(SLAVE, FLIP, 30)]],
+  ["T3", "4-6 tick gap inside a frame", [...CUT, ...fr(MASTER, REQ03, 40), ...fr(SLAVE, REP03, 30)]],
+  ["T4", "no reply from slave", [...ask, ...fr(MASTER, REQ03, 2000), ...fr(SLAVE, REP03, 1800), ...fr(MASTER, REQ06, 50)]],
+  ["T5", "exception reply 83h", [...ask, ...fr(SLAVE, withCrc([1, 0x83, 2]), 30)]],
+  ["T6", "reply from wrong slave address", [...ask, ...fr(SLAVE, withCrc([2, 3, 4, 0, 0x0A, 0, 0x14]), 30)]],
+  ["T7", "03 reply byte count does not match length", [...ask, ...fr(SLAVE, withCrc([1, 3, 4, 0, 0x0A, 0]), 30)]],
+  ["T8", "valid reply after 300 ticks", [...ask, ...fr(SLAVE, REP03, 300)]]
 ];
+const FACTORY_CSV = `# SAMPLE DATA: a made-up factory line, written by hand to show every fault once.
+# It was not recorded from a real plant.
+# baud: 9600
+# devices: 1=Motor drive; 2=Energy meter; 3=Oven sensor; 4=Pump
+gap_ms,dir,hex_bytes,note
+15.0,M,02 03 00 00 00 02 C4 38,Controller asks the energy meter for the voltage
+18.0,S,02 03 04 43 66 00 00 3C A8,Energy meter answers 230.0 V
+30.0,M,01 06 20 01 13 88 DE 9C,Controller sets the conveyor motor to 50.00 Hz
+16.0,S,01 06 20 01 13 88 DE 9C,Motor drive confirms
+30.0,M,03 03 00 00 00 01 85 E8,Controller asks the oven sensor for the temperature
+17.0,S,03 03 02 07 08 C2 72,Oven sensor answers 180.0 C
+30.0,M,02 03 00 00 00 02 C4 38,Controller asks for the voltage again
+18.0,S,02 03 04 43 64 00 00 CC A8,FAULT 1: motor noise flips one bit in the reply (CRC error)
+30.0,M,03 03 00 00,FAULT 2: a loose connector pauses this request halfway (timing error)
+2.9,M,00 01 85 E8,Rest of the broken request (ignored by the analyzer)
+60.0,M,03 03 00 00 00 01 85 E8,Controller asks the oven sensor again
+220.0,S,03 03 02 07 0C C3 B1,FAULT 3: the busy sensor answers after 220 ms (late reply)
+30.0,M,01 03 27 0F 00 01 BE BD,Controller asks the motor drive for a register it does not have
+17.0,S,01 83 02 C0 F1,FAULT 4: motor drive says it cannot do that (exception)
+30.0,M,02 03 00 00 00 02 C4 38,Controller asks the energy meter for the voltage
+18.0,S,05 03 04 43 67 00 00 1B A8,FAULT 5: a new meter with the wrong address 5 answers (unmatched reply)
+30.0,M,02 03 00 00 00 02 C4 38,Controller asks the energy meter again
+18.0,S,02 03 04 43 66 AD 5F,FAULT 6: the reply promises 4 data bytes but has only 2 (malformed)
+30.0,M,04 06 00 01 00 01 19 9F,FAULT 7: the pump is switched off and never answers (timeout)`;
 
-function formatDosOutput(heading, res) {
-  let out = `${heading}\n`;
-  for (const l of res.lines) {
-    out += `Frame ${l.no} (${l.dir === MASTER ? "M" : "S"}): ${CLASS_TEXT[l.cls]}\n`;
-  }
-  out += "--- Totals ---\n";
-  for (let i = 0; i < 8; i++) out += `${TOTAL_TEXT[i]}${res.counts[i]}\n`;
-  out += `Total frames    : ${res.counts.reduce((a, b) => a + b, 0)}`;
-  return out;
+function dosText(heading, res) {
+  return `=== ${heading} ===\n` + res.frames.map(f => `Frame ${f.no} (${f.dir === MASTER ? "M" : "S"}): ${CLASS_TEXT[f.cls]}\n`).join("")
+    + "--- Totals ---\n" + TOTAL_TEXT.map((t, i) => t + res.counts[i] + "\n").join("") + "Total frames    : " + res.frames.length;
+}
+// ---- UI ----
+const $ = id => document.getElementById(id);
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+const tone = c => c === 0 ? "ok" : c === 5 || c === 7 ? "warn" : "bad";
+const cap = s => s[0].toUpperCase() + s.slice(1);
+
+// pages
+const pages = [...document.querySelectorAll("main > section")].map(s => s.id.slice(5));
+function show(id) {
+  if (!pages.includes(id)) id = pages[0];
+  pages.forEach(p => { $("page-" + p).hidden = p !== id; });
+  document.querySelectorAll("nav button").forEach(b => b.dataset.page === id ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => { location.hash = b.dataset.page; });
+addEventListener("hashchange", () => { show(location.hash.slice(1)); scrollTo(0, 0); });
+
+// 8086 page
+const REGS = [
+  ["General purpose", [["AX", "Holds the CRC while we calculate it"], ["BX", "BL counts the 8 bits of each byte"], ["CX", "Counts the bytes left in a loop"], ["DX", "Holds the gap (silence) before a byte"]]],
+  ["Segment", [["CS", "Where our code is"], ["DS", "Where our data is"], ["SS", "Where the stack is"], ["ES", "Extra data. Not used by our code"]]],
+  ["Pointer and index", [["SI", "Reads the recorded bytes one by one"], ["DI", "Writes bytes into the message buffer"], ["SP", "Tracks the stack for CALL and PUSH"], ["BP", "Base pointer. Not used by our code"]]],
+  ["Special", [["IP", "Points to the next instruction"], ["FLAGS", "Carry: bit shifted out. Zero: values are equal"]]]
+];
+for (const [title, list] of REGS) {
+  const box = el("div"); box.append(el("h3", "", title));
+  for (const [r, use] of list) { const d = el("div", "reg" + (use.includes("Not used") ? " no" : "")); d.append(el("b", "", r), el("span", "", use)); box.append(d); }
+  $("regs").append(box);
 }
 
-function renderResult(consoleEl, pillsEl, listEl, heading, trace) {
+// message table
+function drawFrames(body, res, trace) {
+  const name = a => (trace.names && trace.names[a]) || "Device " + a;
+  body.replaceChildren(...res.frames.map(f => {
+    const tr = el("tr"), mid = el("td"), end = el("td");
+    tr.dataset.cls = f.cls;
+    mid.append(el("div", "", f.dir === MASTER ? "Controller to " + name(f.buf[0]).toLowerCase() : name(f.buf[0]) + " to controller"),
+      el("div", "hex", f.buf.map(b => hx(b)).join(" ")));
+    mid.append(el("small", "", f.why + ((f.cls === 7 || (f.cls === 4 && f.dir === SLAVE)) ? ` (${Math.round(f.gap * (trace.tickMs || TICK_MS))} ms)` : "")));
+    end.append(el("span", "pill " + tone(f.cls), cap(CLASS_TEXT[f.cls])));
+    tr.append(el("td", "", f.no), mid, end);
+    return tr;
+  }));
+}
+
+// analyzer page
+const FAULTS = [
+  [0, "Nothing is wrong"],
+  [1, "A pause of 4 to 6 ticks in the middle of a message"],
+  [2, "The length is wrong, or the function is not supported"],
+  [3, "A bit changed on the way, so the check value is wrong"],
+  [4, "No reply, or it took more than about 1 second"],
+  [5, "The device says it cannot do that"],
+  [6, "The wrong device replied, or nobody asked"],
+  [7, "A correct reply, but slower than about 100 ms"]
+];
+let filter = null, current = null;
+function drawFilter() {
+  document.querySelectorAll("#faultList .fault").forEach(b => b.setAttribute("aria-pressed", Number(b.dataset.cls) === filter));
+  document.querySelectorAll("#frames tr").forEach(r => r.classList.toggle("dim", filter !== null && Number(r.dataset.cls) !== filter));
+  $("frameTitle").textContent = filter === null ? `All ${current.res.frames.length} messages`
+    : `${cap(CLASS_TEXT[filter])}: ${current.res.counts[filter]} of ${current.res.frames.length} messages`;
+}
+function load(id) {
+  const t = TESTS.find(x => x[0] === id), trace = t ? t[2] : parseCsvText(FACTORY_CSV);
+  const res = analyzeTrace(trace); current = { res }; filter = null;
+  $("traceAbout").textContent = t ? `Test ${id}: ${t[1]}.` : "A made-up factory line that shows every fault once: a motor drive, an energy meter, an oven sensor and a pump.";
+  $("factoryBtn").setAttribute("aria-pressed", !t);
+  document.querySelectorAll("#testBtns .btn").forEach(b => b.setAttribute("aria-pressed", b.textContent === id));
+  $("faultList").replaceChildren(...FAULTS.map(([c, text]) => {
+    const b = el("button", "fault" + (res.counts[c] ? "" : " zero")); b.dataset.cls = c;
+    b.append(el("b", "", cap(CLASS_TEXT[c])), el("small", "", text), el("span", "n", res.counts[c]));
+    b.onclick = () => { filter = filter === c ? null : c; drawFilter(); };
+    return b;
+  }));
+  drawFrames($("frames"), res, trace);
+  $("dos").textContent = dosText(t ? `${id}: ${t[1]}` : "File: TRACE.BIN", res);
+  drawFilter();
+}
+$("factoryBtn").onclick = () => load(null);
+for (const [id] of TESTS) { const b = el("button", "btn", id); b.onclick = () => load(id); $("testBtns").append(b); }
+
+// break page
+const BREAKS = [["flip", "Flip one bit"], ["pause", "Pause inside the request"], ["wrong", "Wrong device replies"], ["exc", "Device refuses"], ["short", "Cut the reply short"], ["none", "No reply"]];
+for (const [id, text] of BREAKS) {
+  const b = el("button", "btn", text); b.id = "b-" + id; b.setAttribute("aria-pressed", "false");
+  b.onclick = () => { b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); drawBreak(); };
+  $("breakBtns").append(b);
+}
+function brokenTrace(fn, gap, on) {
+  const req = fr(MASTER, fn === 3 ? REQ03 : REQ06, 20);
+  if (on.pause) req[4][2] = 5;
+  if (on.none) return req;
+  const a = on.wrong ? 2 : 1;
+  const body = on.exc ? [a, 0x80 | fn, 2] : fn === 3 ? [a, 3, 4, 0, 0x0A, 0, 0x14] : [a, 6, 0, 1, 0, 0x64];
+  const rep = withCrc(on.short && !on.exc ? body.slice(0, -1) : on.short ? body.slice(0, 2) : body);
+  if (on.flip) rep[rep.length - 3] ^= 1;
+  return [...req, ...fr(SLAVE, rep, gap)];
+}
+function drawBreak() {
+  const gap = Number($("gap").value), on = {};
+  BREAKS.forEach(([id]) => { on[id] = $("b-" + id).getAttribute("aria-pressed") === "true"; });
+  $("gapText").textContent = `${gap} ticks (${Math.round(gap * TICK_MS)} ms)`;
+  const trace = brokenTrace(Number($("fn").value), gap, on);
+  drawFrames($("breakFrames"), analyzeTrace(trace), trace);
+}
+$("gap").oninput = $("fn").onchange = drawBreak;
+
+// CRC page
+let S = null, timer = null;
+function stopPlay() { clearInterval(timer); timer = null; $("crcRun").textContent = "Play"; }
+function crcReset() {
+  stopPlay();
+  const toks = $("crcIn").value.trim().split(/\s+/).filter(Boolean);
+  if (!toks.length || toks.some(t => !/^[0-9a-f]{1,2}$/i.test(t))) { S = null; $("crcSay").textContent = "Please type hex bytes with spaces, for example 01 03 00 00."; return; }
+  S = { b: toks.map(t => parseInt(t, 16)), i: 0, ax: 0xFFFF, cf: 0, bl: 0, done: false };
+  crcDraw("AX starts at FFFFh.");
+}
+function crcStep() {
+  if (!S || S.done) return;
+  if (S.bl === 0) {
+    const v = S.b[S.i]; S.ax ^= v; S.cf = 0; S.bl = 8;
+    return crcDraw(`Mix in the next byte: XOR AL with ${hx(v)}h.`);
+  }
+  S.cf = S.ax & 1; S.ax >>>= 1;
+  if (S.cf) S.ax ^= 0xA001;
+  let msg = S.cf ? "Shift right. A 1 fell into the carry flag, so XOR AX with A001h." : "Shift right. A 0 fell into the carry flag, so nothing more to do.";
+  if (--S.bl === 0 && ++S.i === S.b.length) {
+    S.done = true; stopPlay();
+    msg = `Finished. The CRC bytes are ${hx(S.ax & 0xFF)} ${hx(S.ax >> 8)}. The low byte is sent first.`;
+  }
+  crcDraw(msg);
+}
+function crcDraw(msg) {
+  $("vAX").textContent = hx(S.ax, 4) + "h"; $("vCF").textContent = S.cf; $("vBL").textContent = S.bl; $("vCX").textContent = S.b.length - S.i;
+  $("crcSay").textContent = msg;
+  $("crcBytes").replaceChildren(...S.b.map((v, i) => el("span", i < S.i ? "done" : i === S.i ? "cur" : "", hx(v))));
+  $("crcBits").replaceChildren(...S.ax.toString(2).padStart(16, "0").split("").map(d => el("i", d === "1" ? "one" : "", d)), el("em", "", "→"), el("i", "cf" + (S.cf ? " one" : ""), S.cf));
+}
+$("crcBit").onclick = crcStep;
+$("crcByte").onclick = () => { if (!S || S.done) return; const i = S.i; while (!S.done && S.i === i) crcStep(); };
+$("crcReset").onclick = $("crcIn").onchange = crcReset;
+$("crcRun").onclick = () => {
+  if (timer) return stopPlay();
+  if (!S || S.done) crcReset();
+  if (S) { timer = setInterval(crcStep, 350); $("crcRun").textContent = "Pause"; }
+};
+
+// data page
+function csvShow(trace) {
   const res = analyzeTrace(trace);
-  consoleEl.textContent = formatDosOutput(heading, res);
-  if (pillsEl) {
-    pillsEl.innerHTML = "";
-    res.counts.forEach((c, idx) => {
-      if (!c) return;
-      const span = document.createElement("span");
-      span.className = "pill " + (idx === 0 ? "ok" : (idx === 7 || idx === 5 ? "warn" : "bad"));
-      span.textContent = `${CLASS_TEXT[idx]}: ${c}`;
-      pillsEl.appendChild(span);
-    });
-  }
-  listEl.innerHTML = "";
-  for (const d of res.details) {
-    const div = document.createElement("div");
-    div.className = "frame-item";
-    const pillCls = d.cls === 0 ? "ok" : (d.cls === 7 || d.cls === 5 ? "warn" : "bad");
-    const hex = d.buf.map(b => b.toString(16).padStart(2, "0").toUpperCase()).join(" ");
-    div.innerHTML = `
-      <div class="frame-top">
-        <strong>Frame ${d.no} (${d.dir === MASTER ? "Master &rarr; Slave" : "Slave &rarr; Master"})</strong>
-        <span class="pill ${pillCls}">${CLASS_TEXT[d.cls]}</span>
-      </div>
-      <div class="hex">${hex}</div>
-      <div class="meta">Gap before byte 0: ${d.firstGap} ticks (${(d.firstGap * (trace.tickMs || TICK_MS)).toFixed(1)} ms) &bull; ${d.note}</div>
-    `;
-    listEl.appendChild(div);
-  }
+  $("csvMsg").textContent = trace.length > MAX_RECORDS ? `Only the first ${MAX_RECORDS} bytes fit in TRACE.BIN.` : "";
+  $("csvTitle").textContent = `Result: ${res.frames.length} messages, ${res.frames.length - res.counts[0]} with faults`;
+  drawFrames($("csvFrames"), res, trace);
 }
-
-// ---- Tab switching ----
-document.querySelectorAll(".tab").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-    btn.classList.add("active");
-    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
-  });
+function csvTry(fn) {
+  try { fn(parseCsvText($("csv").value)); }
+  catch (e) { $("csvMsg").textContent = e.message; $("csvTitle").textContent = ""; $("csvFrames").replaceChildren(); }
+}
+function traceBin(trace) {
+  const recs = trace.slice(0, MAX_RECORDS), dv = new DataView(new ArrayBuffer(recs.length * 4 + 4));
+  recs.forEach(([d, b, g], i) => { dv.setUint8(i * 4, d); dv.setUint8(i * 4 + 1, b); dv.setUint16(i * 4 + 2, g, true); });
+  dv.setUint8(recs.length * 4, END);
+  return dv.buffer;
+}
+$("csvRun").onclick = () => csvTry(csvShow);
+$("csvReset").onclick = () => { $("csv").value = FACTORY_CSV; csvTry(csvShow); };
+$("csvSave").onclick = () => csvTry(trace => {
+  csvShow(trace);
+  const a = el("a"); a.href = URL.createObjectURL(new Blob([traceBin(trace)])); a.download = "TRACE.BIN"; a.click();
 });
+$("file").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (/\.bin$/i.test(f.name)) {
+    const dv = new DataView(await f.arrayBuffer()), recs = [];
+    for (let o = 0; o + 4 <= dv.byteLength && dv.getUint8(o) !== END; o += 4) recs.push([dv.getUint8(o), dv.getUint8(o + 1), dv.getUint16(o + 2, true)]);
+    csvShow(recs);
+  } else { $("csv").value = await f.text(); csvTry(csvShow); }
+  e.target.value = "";
+};
 
-// ---- Preset buttons ----
-const btnWrap = document.getElementById("preset-buttons");
-const dosConsole = document.getElementById("dos-console");
-const summaryPills = document.getElementById("summary-pills");
-const framesList = document.getElementById("frames-list");
-const presetDesc = document.getElementById("preset-desc");
-
-function selectPreset(id) {
-  document.querySelectorAll("#preset-buttons button").forEach(b => b.classList.toggle("selected", b.dataset.id === id));
-  const p = PRESETS.find(x => x.id === id);
-  presetDesc.textContent = p.desc;
-  if (id === "A") {
-    let text = "Modbus RTU Fault Analyzer (8086)\nCRC16 self-test (01 03 00 00 00 0A -> C5 CD): PASS\n";
-    const grand = new Array(8).fill(0);
-    framesList.innerHTML = `<div class="meta">Select any single test (T1&ndash;T8 or F) to inspect individual frame hex bytes.</div>`;
-    for (let i = 0; i < 8; i++) {
-      const sub = PRESETS[i];
-      const res = analyzeTrace(sub.trace);
-      res.counts.forEach((c, idx) => grand[idx] += c);
-      text += "\n" + formatDosOutput(`=== ${sub.id}: ${sub.desc.split(".")[0]} ===`, res) + "\n";
-    }
-    dosConsole.textContent = text;
-    summaryPills.innerHTML = "";
-    grand.forEach((c, idx) => {
-      if (!c) return;
-      const span = document.createElement("span");
-      span.className = "pill " + (idx === 0 ? "ok" : (idx === 7 || idx === 5 ? "warn" : "bad"));
-      span.textContent = `${CLASS_TEXT[idx]}: ${c}`;
-      summaryPills.appendChild(span);
-    });
-    return;
-  }
-  const hdr = id === "F" ? "=== File: TRACE.BIN ===" : `=== ${p.id}: ${p.label.split(": ")[1]} ===`;
-  renderResult(dosConsole, summaryPills, framesList, hdr, p.trace);
-}
-
-PRESETS.forEach(p => {
-  const b = document.createElement("button");
-  b.className = "btn" + (p.isReal ? " real" : "");
-  b.dataset.id = p.id;
-  b.textContent = p.label;
-  b.addEventListener("click", () => selectPreset(p.id));
-  btnWrap.appendChild(b);
-});
-selectPreset("F");
-
-// ---- Live Fault Injector ----
-const gapSlider = document.getElementById("inj-gap");
-const gapLabel = document.getElementById("inj-gap-label");
-gapSlider.addEventListener("input", () => {
-  const ticks = Number(gapSlider.value);
-  gapLabel.textContent = `${ticks} ticks (${(ticks * TICK_MS).toFixed(1)} ms)`;
-});
-
-function runInjected() {
-  document.querySelectorAll("#preset-buttons button").forEach(b => b.classList.remove("selected"));
-  const fn = document.getElementById("inj-func").value;
-  const gap = Number(gapSlider.value);
-  const flip = document.getElementById("inj-bitflip").checked;
-  const badGap = document.getElementById("inj-badgap").checked;
-  const wrongSlave = document.getElementById("inj-wrong-slave").checked;
-  const exc = document.getElementById("inj-exc").checked;
-  const malformed = document.getElementById("inj-malformed").checked;
-  const noReply = document.getElementById("inj-noreply").checked;
-
-  let req = makeFrame(MASTER, fn === "03" ? REQ03 : REQ06, 20);
-  if (badGap) req[4] = [MASTER, req[4][1], 5];
-
-  let trace = [...req];
-  if (!noReply) {
-    const addr = wrongSlave ? 0x02 : 0x01;
-    let body;
-    if (exc) body = [addr, fn === "03" ? 0x83 : 0x86, 0x02];
-    else if (malformed) body = fn === "03" ? [addr, 0x03, 0x04, 0x00, 0x0A, 0x00] : [addr, 0x06, 0x00, 0x01];
-    else if (fn === "03") body = [addr, 0x03, 0x04, 0x00, 0x0A, 0x00, 0x14];
-    else body = [addr, 0x06, 0x00, 0x01, 0x00, 0x64];
-    let rep = withCrc(body);
-    if (flip) rep[Math.min(4, rep.length - 1)] ^= 0x01;
-    trace = trace.concat(makeFrame(SLAVE, rep, gap));
-  }
-  presetDesc.textContent = "Custom fault scenario built with the interactive fault injector.";
-  renderResult(dosConsole, summaryPills, framesList, "=== Custom Interactive Scenario ===", trace);
-}
-document.getElementById("btn-run-injected").addEventListener("click", runInjected);
-["inj-func", "inj-gap", "inj-bitflip", "inj-badgap", "inj-wrong-slave", "inj-exc", "inj-malformed", "inj-noreply"]
-  .forEach(id => document.getElementById(id).addEventListener("change", runInjected));
-
-// ---- Tab 2: 8086 CRC16 Single-Stepper ----
-let crcState = null;
-let crcTimer = null;
-
-function parseHexBytes(str) {
-  const toks = str.trim().split(/\s+/).filter(Boolean);
-  if (!toks.length) return [0x01];
-  return toks.map(t => {
-    const v = parseInt(t, 16);
-    return Number.isNaN(v) ? 0 : (v & 0xFF);
-  });
-}
-
-function resetCrc() {
-  if (crcTimer) { clearInterval(crcTimer); crcTimer = null; document.getElementById("crc-run").textContent = "Auto-Run"; }
-  const bytes = parseHexBytes(document.getElementById("crc-input").value);
-  crcState = {
-    bytes,
-    si: 0,
-    ax: 0xFFFF,
-    cf: 0,
-    bl: 0,
-    needXorByte: true,
-    done: false,
-    log: ["MOV AX, 0FFFFh   ; CRC starts at FFFFh"]
-  };
-  renderCrc();
-}
-
-function stepBitCrc() {
-  if (!crcState || crcState.done) return;
-  if (crcState.needXorByte) {
-    const b = crcState.bytes[crcState.si];
-    crcState.ax = (crcState.ax ^ b) & 0xFFFF;
-    crcState.bl = 8;
-    crcState.needXorByte = false;
-    crcState.cf = 0;
-    crcState.log.push(`XOR AL, [SI=${crcState.si}] (${b.toString(16).padStart(2,"0").toUpperCase()}h) -> AX = ${crcState.ax.toString(16).padStart(4,"0").toUpperCase()}h, BL = 8`);
-    renderCrc("XOR byte into AL");
-    return;
-  }
-  const lsb = crcState.ax & 1;
-  crcState.ax = (crcState.ax >>> 1) & 0xFFFF;
-  crcState.cf = lsb;
-  let msg = `SHR AX, 1 -> CF=${lsb}`;
-  if (lsb === 1) {
-    crcState.ax = (crcState.ax ^ 0xA001) & 0xFFFF;
-    msg += `, XOR AX, A001h -> AX=${crcState.ax.toString(16).padStart(4,"0").toUpperCase()}h`;
-  } else {
-    msg += ` (no XOR) -> AX=${crcState.ax.toString(16).padStart(4,"0").toUpperCase()}h`;
-  }
-  crcState.bl -= 1;
-  if (crcState.bl === 0) {
-    crcState.si += 1;
-    if (crcState.si >= crcState.bytes.length) {
-      crcState.done = true;
-      msg += ` | DONE! CRC bytes: ${(crcState.ax & 0xFF).toString(16).padStart(2,"0").toUpperCase()} ${(crcState.ax >> 8).toString(16).padStart(2,"0").toUpperCase()}`;
-    } else {
-      crcState.needXorByte = true;
-    }
-  }
-  crcState.log.push(msg);
-  renderCrc(msg);
-}
-
-function stepByteCrc() {
-  if (!crcState || crcState.done) return;
-  const targetSi = crcState.si + 1;
-  while (!crcState.done && crcState.si < targetSi) stepBitCrc();
-}
-
-function renderCrc(explain) {
-  const s = crcState;
-  const axHex = s.ax.toString(16).padStart(4, "0").toUpperCase() + "h";
-  const bin = s.ax.toString(2).padStart(16, "0");
-  document.getElementById("val-ax").textContent = axHex;
-  document.getElementById("bin-ax").textContent = bin.slice(0, 8) + " " + bin.slice(8);
-  document.getElementById("val-cf").textContent = String(s.cf);
-  document.getElementById("box-cf").classList.toggle("lit", s.cf === 1);
-  document.getElementById("val-bl").textContent = String(s.bl);
-  document.getElementById("val-cxsi").textContent = `${s.bytes.length - s.si} / ${s.si}`;
-  const lo = (s.ax & 0xFF).toString(16).padStart(2, "0").toUpperCase();
-  const hi = ((s.ax >> 8) & 0xFF).toString(16).padStart(2, "0").toUpperCase();
-  document.getElementById("val-crc-bytes").textContent = `Low/High: ${lo} ${hi}`;
-  if (explain) document.getElementById("crc-explain").textContent = explain;
-
-  const strip = document.getElementById("crc-bytes");
-  strip.innerHTML = "";
-  s.bytes.forEach((b, i) => {
-    const el = document.createElement("span");
-    el.className = "byte-chip" + (i < s.si ? " done" : (i === s.si && !s.done ? " cur" : ""));
-    el.textContent = b.toString(16).padStart(2, "0").toUpperCase();
-    strip.appendChild(el);
-  });
-
-  const logEl = document.getElementById("crc-log");
-  logEl.textContent = s.log.slice(-12).join("\n");
-  logEl.scrollTop = logEl.scrollHeight;
-}
-
-document.getElementById("crc-step-bit").addEventListener("click", stepBitCrc);
-document.getElementById("crc-step-byte").addEventListener("click", stepByteCrc);
-document.getElementById("crc-reset").addEventListener("click", resetCrc);
-document.getElementById("crc-input").addEventListener("change", resetCrc);
-document.getElementById("crc-run").addEventListener("click", () => {
-  if (crcTimer) {
-    clearInterval(crcTimer); crcTimer = null;
-    document.getElementById("crc-run").textContent = "Auto-Run";
-    return;
-  }
-  if (crcState.done) resetCrc();
-  document.getElementById("crc-run").textContent = "Pause";
-  crcTimer = setInterval(() => {
-    if (crcState.done) {
-      clearInterval(crcTimer); crcTimer = null;
-      document.getElementById("crc-run").textContent = "Auto-Run";
-    } else stepBitCrc();
-  }, 85);
-});
-resetCrc();
-
-// ---- Tab 3: Custom CSV / TRACE.BIN ----
-const csvBox = document.getElementById("csv-text");
-const customConsole = document.getElementById("custom-console");
-const customFrames = document.getElementById("custom-frames");
-csvBox.value = REAL_CSV;
-
-function runCsvBox() {
-  try {
-    const trace = parseCsvText(csvBox.value);
-    renderResult(customConsole, null, customFrames, "=== Custom CSV Trace ===", trace);
-  } catch (err) {
-    customConsole.textContent = "CSV Parse Error: " + err.message;
-    customFrames.innerHTML = "";
-  }
-}
-document.getElementById("btn-analyze-csv").addEventListener("click", runCsvBox);
-runCsvBox();
-
-document.getElementById("btn-download-bin").addEventListener("click", () => {
-  try {
-    const trace = parseCsvText(csvBox.value).slice(0, 1023);
-    const buf = new ArrayBuffer(trace.length * 4 + 4);
-    const dv = new DataView(buf);
-    trace.forEach(([d, b, g], idx) => {
-      dv.setUint8(idx * 4, d);
-      dv.setUint8(idx * 4 + 1, b);
-      dv.setUint16(idx * 4 + 2, g, true);
-    });
-    dv.setUint8(trace.length * 4, END);
-    const blob = new Blob([buf], { type: "application/octet-stream" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "TRACE.BIN";
-    a.click();
-  } catch (err) {
-    customConsole.textContent = "Export Error: " + err.message;
-  }
-});
-
-document.getElementById("file-upload").addEventListener("change", async (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  if (file.name.toLowerCase().endsWith(".bin")) {
-    const ab = await file.arrayBuffer();
-    const dv = new DataView(ab);
-    const recs = [];
-    for (let off = 0; off + 4 <= ab.byteLength; off += 4) {
-      const d = dv.getUint8(off);
-      if (d === END) break;
-      recs.push([d, dv.getUint8(off + 1), dv.getUint16(off + 2, true)]);
-    }
-    renderResult(customConsole, null, customFrames, `=== File: ${file.name} ===`, recs);
-  } else {
-    csvBox.value = await file.text();
-    runCsvBox();
-  }
-});
+$("csvReset").onclick(); load(null); drawBreak(); crcReset(); show(location.hash.slice(1));
 </script>
 </body>
 </html>
