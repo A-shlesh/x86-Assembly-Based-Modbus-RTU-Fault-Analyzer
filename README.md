@@ -71,13 +71,13 @@ installing DOSBox, JWasm, or EMU8086:
 1. Open [demo/index.html](demo/index.html) directly in Chrome/Edge/Firefox (works
    offline via `file://`, or host the repo with **GitHub Pages** for a live URL).
 2. Inside the demo:
-   - **8086 processor:** the 14 registers and what we use them for, address and
-     data lines, flags, and the instructions in our program.
-   - **Fault analyzer:** each fault in one line, with the factory data or
-     `T1`–`T8`. Click a fault to see its messages.
-   - **Break a message:** choose what goes wrong and see the result.
-   - **CRC steps:** watch `AX`, `BL`, `CX` and the carry flag bit by bit.
-   - **Edit the data:** change the CSV, check it, and download a `TRACE.BIN`
+   - **8086:** the 14 registers and what we use them for, data and address
+     lines, and flags.
+   - **Faults:** each fault in one line. Click one to see an example from the
+     factory data.
+   - **Try it:** choose what goes wrong and see the result.
+   - **CRC steps** (link at the bottom): watch `AX`, `BL`, `CX` and the carry flag bit by bit.
+   - **Edit the data** (link at the bottom): change the CSV, check it, and download a `TRACE.BIN`
      for `modbus.exe`. It also opens `.csv` and `.bin` files.
 
 ## How to run (8086 Executable)

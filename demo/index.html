@@ -38,7 +38,7 @@ td{border-bottom:1px solid var(--line);padding:9px 14px 9px 0;vertical-align:top
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 52px}
 
 /* 8086 page */
-.facts{display:grid;grid-template-columns:repeat(6,1fr);border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
 .facts div{padding:14px 14px 12px 0}
 .facts b{display:block;font-size:1.75rem;line-height:1.1;color:var(--main);white-space:nowrap}
 .facts span{font-size:.88rem;color:var(--soft);display:block;margin-top:4px}
@@ -53,26 +53,21 @@ td{border-bottom:1px solid var(--line);padding:9px 14px 9px 0;vertical-align:top
 /* analyzer */
 .pill{display:inline-block;padding:2px 11px;border-radius:99px;font-weight:600;font-size:.9rem;white-space:nowrap}
 .ok{background:var(--ok-bg);color:var(--ok)}.warn{background:var(--warn-bg);color:var(--warn)}.bad{background:var(--bad-bg);color:var(--bad)}
-.pick{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center;margin-bottom:12px}
-.split{display:grid;grid-template-columns:400px 1fr;gap:44px;align-items:start}
-.split h2{margin-top:14px}
-.fault{display:grid;grid-template-columns:1fr 44px;gap:2px 10px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 10px;cursor:pointer}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:start}
+.example h2{margin-top:8px;font-size:1.5rem}.example .sum{font-size:1.2rem}
+.fault{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 12px;cursor:pointer}
 .fault:hover{background:var(--tint)}
 .fault[aria-pressed=true]{background:var(--main-tint)}
-.fault b{font-weight:600}
-.fault small{grid-column:1;color:var(--soft);font-size:.86rem;line-height:1.4}
-.fault .n{grid-column:2;grid-row:1/3;align-self:center;text-align:right;font-size:1.35rem;font-weight:700}
-.fault.zero .n{color:#93a1ac;font-weight:400}
+.fault b{display:block;font-weight:600}
+.fault small{color:var(--soft);font-size:.92rem}
 .frames td:first-child{color:var(--soft);width:38px}
 .frames .hex{font-size:.92rem;overflow-wrap:anywhere}
 .frames small{display:block;color:var(--soft);font-size:.88rem;line-height:1.4}
 .frames td:last-child{padding-right:0;text-align:right}
-.frames tr.dim{display:none}
 pre{font:.88rem/1.45 var(--mono);background:var(--tint);border-radius:6px;padding:14px 16px;margin:10px 0 0;overflow-x:auto}
 details{margin-top:22px}summary{cursor:pointer;color:var(--main);font-weight:600}
 
 /* break + crc + data */
-input[type=range]{width:100%;accent-color:var(--main)}
 input[type=text],textarea,select{font:1rem var(--mono);width:100%;padding:9px 11px;border:1px solid #b5c2cb;border-radius:6px;color:var(--ink);background:#fff}
 select{width:auto;font-family:inherit}
 textarea{font-size:.84rem;line-height:1.55;white-space:pre;overflow:auto}
@@ -89,8 +84,9 @@ label{font-weight:600}
 .bytes .done{color:#93a1ac}.bytes .cur{background:var(--main);color:#fff}
 .say{font-size:1.1rem;min-height:3.2em;margin-top:14px}
 .err{color:var(--bad);font-weight:600}
-footer{border-top:1px solid var(--line);color:var(--soft);font-size:.86rem;padding:14px 0 26px}
-@media(max-width:980px){.two,.split,.regs{grid-template-columns:1fr;gap:0}.facts{grid-template-columns:repeat(3,1fr)}}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:.88rem;padding:4px 0 16px}
+footer nav{align-items:center}footer nav button{padding:8px 10px}
+@media(max-width:980px){.two,.split,.regs{grid-template-columns:1fr;gap:0}}
 @media(max-width:560px){html{font-size:16px}header{position:static}.wrap{padding:0 16px}.facts{grid-template-columns:repeat(2,1fr)}.bits{gap:2px}.bits i{font-size:.8rem;padding:6px 0}nav button{padding:8px 10px}.brand{padding-bottom:0}}
 </style>
 </head>
@@ -98,31 +94,28 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:.86rem;paddi
 <header><div class="wrap top">
   <div class="brand">Modbus Fault Analyzer</div>
   <nav aria-label="Pages">
-    <button data-page="cpu">8086 processor</button>
-    <button data-page="faults">Fault analyzer</button>
-    <button data-page="break">Break a message</button>
-    <button data-page="crc">CRC steps</button>
-    <button data-page="data">Edit the data</button>
+    <button data-page="cpu">8086</button>
+    <button data-page="faults">Faults</button>
+    <button data-page="break">Try it</button>
   </nav>
 </div></header>
 
 <main class="wrap">
 
 <section id="page-cpu">
-  <h1>Intel 8086: the processor our program runs on</h1>
-  <p class="lead">A 16-bit processor from 1978, and the first of the x86 family.</p>
+  <h1>Intel 8086</h1>
+  <p class="lead">The 16-bit processor our program is written for.</p>
   <div class="facts">
-    <div><b>14</b><span>registers, 16 bits each</span></div>
-    <div><b>20</b><span>address lines, so 1 MB of memory</span></div>
-    <div><b>16</b><span>data lines, so 2 bytes at a time</span></div>
-    <div><b>9</b><span>flags: 6 status, 3 control</span></div>
-    <div><b>6 bytes</b><span>instruction queue</span></div>
-    <div><b>40</b><span>pins on the chip</span></div>
+    <div><b>14</b><span>registers</span></div>
+    <div><b>16</b><span>data lines</span></div>
+    <div><b>20</b><span>address lines (1 MB memory)</span></div>
+    <div><b>9</b><span>flags</span></div>
   </div>
 
-  <h2>The 14 registers and what we use them for</h2>
+  <h2>What we use the registers for</h2>
   <div class="regs" id="regs"></div>
 
+  <details><summary>More: address, BIU and EU, instructions</summary>
   <div class="two">
     <div>
       <h2>How it makes a 20-bit address</h2>
@@ -150,36 +143,31 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:.86rem;paddi
     <tr><td><code>DIV</code></td><td>Turn a number into decimal digits for the screen</td></tr>
     <tr><td><code>INT 21h</code> and <code>INT 10h</code></td><td>DOS services for keys, text and files; screen service for colours</td></tr>
   </table></div>
+  </details>
 </section>
 
 <section id="page-faults" hidden>
-  <h1>Fault analyzer</h1>
-  <p class="lead" id="traceAbout"></p>
-  <div class="pick">
-    <button class="btn" id="factoryBtn">Factory line</button>
-    <div class="row" id="testBtns" role="group" aria-label="Single tests"></div>
-  </div>
+  <h1>7 faults we can find</h1>
+  <p class="lead">Click a fault to see an example from our sample factory data.</p>
   <div class="split">
-    <div><h2>Faults we detect</h2><div id="faultList"></div></div>
-    <div>
-      <h2 id="frameTitle"></h2>
-      <table class="frames"><tbody id="frames"></tbody></table>
-      <details><summary>Show what the 8086 program prints</summary><pre id="dos"></pre></details>
+    <div id="faultList"></div>
+    <div class="example" aria-live="polite">
+      <h2 id="exName"></h2>
+      <p id="exStory"></p>
+      <p class="sum" id="exBytes"></p>
+      <p id="exWhy"></p>
     </div>
   </div>
+  <details><summary id="frameTitle"></summary><table class="frames"><tbody id="frames"></tbody></table></details>
+  <details><summary>Show what the 8086 program prints</summary><pre id="dos"></pre></details>
 </section>
 
 <section id="page-break" hidden>
-  <h1>Break a message</h1>
-  <p class="lead">Choose what goes wrong. If you pick several, only the most important fault is reported.</p>
+  <h1>Try it</h1>
+  <p class="lead">Choose what goes wrong and see what our rules say.</p>
   <div class="two">
     <div>
-      <p class="row"><label for="fn">Message type</label>
-        <select id="fn"><option value="3">03: read registers</option><option value="6">06: write one register</option></select></p>
       <div class="row" id="breakBtns" role="group" aria-label="What goes wrong"></div>
-      <h2><label for="gap">Reply time: <span id="gapText"></span></label></h2>
-      <input type="range" id="gap" min="10" max="2000" value="30">
-      <p>Up to 175 ticks is on time, up to 1745 is late, and more is a timeout. One tick is 0.573 ms.</p>
     </div>
     <div>
       <h2 style="margin-top:0">Result</h2>
@@ -227,7 +215,11 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:.86rem;paddi
 </section>
 </main>
 
-<footer><div class="wrap">This page follows the same rules as our 8086 program. The project itself is <code>src/modbus.asm</code>.</div></footer>
+<footer><nav class="wrap" aria-label="More pages">
+  <span>More:</span>
+  <button data-page="crc">CRC steps</button>
+  <button data-page="data">Edit the data</button>
+</nav></footer>
 
 <script>
 // ---- Rules: the same as src/modbus.asm and tools/reference.py ----
@@ -333,22 +325,9 @@ function parseCsvText(txt) {
   return recs;
 }
 
-// ---- Data: T1-T8 as in the 8086 program, and tests/factory_sample.csv ----
+// ---- Data ----
 const fr = (dir, bytes, first) => bytes.map((b, i) => [dir, b, i ? 0 : first]);
-const REQ03 = withCrc([1, 3, 0, 0, 0, 2]), REP03 = withCrc([1, 3, 4, 0, 0x0A, 0, 0x14]), REQ06 = withCrc([1, 6, 0, 1, 0, 0x64]);
-const FLIP = [...REP03]; FLIP[4] ^= 1;
-const CUT = fr(MASTER, REQ03, 20); CUT[4][2] = 5;
-const ask = fr(MASTER, REQ03, 20);
-const TESTS = [
-  ["T1", "normal 03 and 06 request + reply", [...ask, ...fr(SLAVE, REP03, 30), ...fr(MASTER, REQ06, 60), ...fr(SLAVE, REQ06, 25)]],
-  ["T2", "one data bit flipped in the reply", [...ask, ...fr(SLAVE, FLIP, 30)]],
-  ["T3", "4-6 tick gap inside a frame", [...CUT, ...fr(MASTER, REQ03, 40), ...fr(SLAVE, REP03, 30)]],
-  ["T4", "no reply from slave", [...ask, ...fr(MASTER, REQ03, 2000), ...fr(SLAVE, REP03, 1800), ...fr(MASTER, REQ06, 50)]],
-  ["T5", "exception reply 83h", [...ask, ...fr(SLAVE, withCrc([1, 0x83, 2]), 30)]],
-  ["T6", "reply from wrong slave address", [...ask, ...fr(SLAVE, withCrc([2, 3, 4, 0, 0x0A, 0, 0x14]), 30)]],
-  ["T7", "03 reply byte count does not match length", [...ask, ...fr(SLAVE, withCrc([1, 3, 4, 0, 0x0A, 0]), 30)]],
-  ["T8", "valid reply after 300 ticks", [...ask, ...fr(SLAVE, REP03, 300)]]
-];
+const REQ03 = withCrc([1, 3, 0, 0, 0, 2]), REP03 = withCrc([1, 3, 4, 0, 0x0A, 0, 0x14]);
 const FACTORY_CSV = `# SAMPLE DATA: a made-up factory line, written by hand to show every fault once.
 # It was not recorded from a real plant.
 # baud: 9600
@@ -424,66 +403,53 @@ function drawFrames(body, res, trace) {
 
 // analyzer page
 const FAULTS = [
-  [0, "Nothing is wrong"],
-  [1, "A pause of 4 to 6 ticks in the middle of a message"],
-  [2, "The length is wrong, or the function is not supported"],
-  [3, "A bit changed on the way, so the check value is wrong"],
-  [4, "No reply, or it took more than about 1 second"],
+  [3, "A bit changed on the way"],
+  [1, "A pause in the middle of a message"],
+  [7, "The reply is correct but slow"],
   [5, "The device says it cannot do that"],
-  [6, "The wrong device replied, or nobody asked"],
-  [7, "A correct reply, but slower than about 100 ms"]
+  [6, "The wrong device replied"],
+  [2, "The message length is wrong"],
+  [4, "No reply came"]
 ];
-let filter = null, current = null;
-function drawFilter() {
-  document.querySelectorAll("#faultList .fault").forEach(b => b.setAttribute("aria-pressed", Number(b.dataset.cls) === filter));
-  document.querySelectorAll("#frames tr").forEach(r => r.classList.toggle("dim", filter !== null && Number(r.dataset.cls) !== filter));
-  $("frameTitle").textContent = filter === null ? `All ${current.res.frames.length} messages`
-    : `${cap(CLASS_TEXT[filter])}: ${current.res.counts[filter]} of ${current.res.frames.length} messages`;
+const factory = parseCsvText(FACTORY_CSV), factoryRes = analyzeTrace(factory);
+function pickFault(cls) {
+  const f = factoryRes.frames.find(x => x.cls === cls);
+  document.querySelectorAll("#faultList .fault").forEach(b => b.setAttribute("aria-pressed", Number(b.dataset.cls) === cls));
+  $("exName").textContent = cap(CLASS_TEXT[cls]);
+  $("exStory").textContent = cap(f.note.replace(/^FAULT \d: /, "").replace(/ \([^)]*\)$/, "")) + ".";
+  $("exBytes").textContent = f.buf.map(b => hx(b)).join(" ");
+  $("exWhy").textContent = "How we know: " + f.why + ".";
 }
-function load(id) {
-  const t = TESTS.find(x => x[0] === id), trace = t ? t[2] : parseCsvText(FACTORY_CSV);
-  const res = analyzeTrace(trace); current = { res }; filter = null;
-  $("traceAbout").textContent = t ? `Test ${id}: ${t[1]}.` : "A made-up factory line that shows every fault once: a motor drive, an energy meter, an oven sensor and a pump.";
-  $("factoryBtn").setAttribute("aria-pressed", !t);
-  document.querySelectorAll("#testBtns .btn").forEach(b => b.setAttribute("aria-pressed", b.textContent === id));
-  $("faultList").replaceChildren(...FAULTS.map(([c, text]) => {
-    const b = el("button", "fault" + (res.counts[c] ? "" : " zero")); b.dataset.cls = c;
-    b.append(el("b", "", cap(CLASS_TEXT[c])), el("small", "", text), el("span", "n", res.counts[c]));
-    b.onclick = () => { filter = filter === c ? null : c; drawFilter(); };
-    return b;
-  }));
-  drawFrames($("frames"), res, trace);
-  $("dos").textContent = dosText(t ? `${id}: ${t[1]}` : "File: TRACE.BIN", res);
-  drawFilter();
-}
-$("factoryBtn").onclick = () => load(null);
-for (const [id] of TESTS) { const b = el("button", "btn", id); b.onclick = () => load(id); $("testBtns").append(b); }
+$("faultList").append(...FAULTS.map(([c, text]) => {
+  const b = el("button", "fault"); b.dataset.cls = c; b.onclick = () => pickFault(c);
+  b.append(el("b", "", cap(CLASS_TEXT[c])), el("small", "", text));
+  return b;
+}));
+drawFrames($("frames"), factoryRes, factory);
+$("frameTitle").textContent = `Show all ${factoryRes.frames.length} messages`;
+$("dos").textContent = dosText("File: TRACE.BIN", factoryRes);
+pickFault(FAULTS[0][0]);
 
 // break page
-const BREAKS = [["flip", "Flip one bit"], ["pause", "Pause inside the request"], ["wrong", "Wrong device replies"], ["exc", "Device refuses"], ["short", "Cut the reply short"], ["none", "No reply"]];
+const BREAKS = [["ok", "Nothing"], ["flip", "Flip one bit"], ["pause", "Pause in the middle"], ["slow", "Slow reply"], ["exc", "Device refuses"], ["wrong", "Wrong device replies"], ["short", "Cut the reply short"], ["none", "No reply"]];
 for (const [id, text] of BREAKS) {
-  const b = el("button", "btn", text); b.id = "b-" + id; b.setAttribute("aria-pressed", "false");
-  b.onclick = () => { b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); drawBreak(); };
+  const b = el("button", "btn", text); b.id = "b-" + id; b.onclick = () => drawBreak(id);
   $("breakBtns").append(b);
 }
-function brokenTrace(fn, gap, on) {
-  const req = fr(MASTER, fn === 3 ? REQ03 : REQ06, 20);
-  if (on.pause) req[4][2] = 5;
-  if (on.none) return req;
-  const a = on.wrong ? 2 : 1;
-  const body = on.exc ? [a, 0x80 | fn, 2] : fn === 3 ? [a, 3, 4, 0, 0x0A, 0, 0x14] : [a, 6, 0, 1, 0, 0x64];
-  const rep = withCrc(on.short && !on.exc ? body.slice(0, -1) : on.short ? body.slice(0, 2) : body);
-  if (on.flip) rep[rep.length - 3] ^= 1;
-  return [...req, ...fr(SLAVE, rep, gap)];
+function brokenTrace(id) {
+  const req = fr(MASTER, REQ03, 20);
+  if (id === "pause") req[4][2] = 5;
+  if (id === "pause" || id === "none") return req;
+  const rep = id === "exc" ? withCrc([1, 0x83, 2]) : id === "wrong" ? withCrc([2, ...REP03.slice(1, -2)])
+    : id === "short" ? withCrc(REP03.slice(0, -3)) : [...REP03];
+  if (id === "flip") rep[4] ^= 1;
+  return [...req, ...fr(SLAVE, rep, id === "slow" ? 384 : 30)];
 }
-function drawBreak() {
-  const gap = Number($("gap").value), on = {};
-  BREAKS.forEach(([id]) => { on[id] = $("b-" + id).getAttribute("aria-pressed") === "true"; });
-  $("gapText").textContent = `${gap} ticks (${Math.round(gap * TICK_MS)} ms)`;
-  const trace = brokenTrace(Number($("fn").value), gap, on);
+function drawBreak(id) {
+  BREAKS.forEach(([x]) => $("b-" + x).setAttribute("aria-pressed", x === id));
+  const trace = brokenTrace(id);
   drawFrames($("breakFrames"), analyzeTrace(trace), trace);
 }
-$("gap").oninput = $("fn").onchange = drawBreak;
 
 // CRC page
 let S = null, timer = null;
@@ -558,7 +524,7 @@ $("file").onchange = async e => {
   e.target.value = "";
 };
 
-$("csvReset").onclick(); load(null); drawBreak(); crcReset(); show(location.hash.slice(1));
+$("csvReset").onclick(); drawBreak("ok"); crcReset(); show(location.hash.slice(1));
 </script>
 </body>
 </html>
